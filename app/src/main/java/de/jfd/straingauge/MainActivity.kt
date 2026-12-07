@@ -352,7 +352,7 @@ fun Dashboard(all:List<DayEntry>,onOpenEntries: () -> Unit){
                         Text(name,style=MaterialTheme.typography.titleMedium,color=metricColors[m])
                         Text(if(values.isEmpty())tr(R.string.ui_no_values) else "Ø ${number(values.average())}",style=MaterialTheme.typography.labelLarge)
                     }
-                    Plot(days,m,start,end,metricColors[m],smoothingDays)
+                    Plot(days,m,start,end,metricColors[m],smoothingDays,all)
                     val latest=days.lastOrNull{it.values()[m]!=null}
                     Text(if(latest==null)tr(R.string.ui_no_value_recorded_yet) else tr(R.string.ui_latest, number(latest.values()[m]), displayDate(latest.date)),style=MaterialTheme.typography.labelSmall)
                 }
@@ -389,7 +389,8 @@ fun Dashboard(all:List<DayEntry>,onOpenEntries: () -> Unit){
                 days = days,
                 start = start,
                 end = end,
-                smoothingDays = smoothingDays
+                smoothingDays = smoothingDays,
+                smoothingSource = all
             )
         }
         val selectedWeek = LocalDate.parse(selectedWeekText)
@@ -515,7 +516,8 @@ fun StressStatisticsCard(
     days: List<DayEntry>,
     start: LocalDate,
     end: LocalDate,
-    smoothingDays: Int
+    smoothingDays: Int,
+    smoothingSource: List<DayEntry>
 ) {
     val values = days.mapNotNull {
         it.stressIndex()
@@ -583,6 +585,7 @@ fun StressStatisticsCard(
                     end = end,
                     color = stressColor,
                     smoothingDays = smoothingDays,
+                    smoothingSource = smoothingSource,
                     valueOf = { day ->
                         day.stressIndex()
                     }
@@ -748,10 +751,10 @@ fun EntriesScreen(
 }
 
 @Composable
-fun ValuePlot(days:List<DayEntry>,start:LocalDate,end:LocalDate,color:Color,smoothingDays:Int,valueOf: (DayEntry) -> Double?){
+fun ValuePlot(days:List<DayEntry>,start:LocalDate,end:LocalDate,color:Color,smoothingDays:Int,smoothingSource:List<DayEntry>,valueOf: (DayEntry) -> Double?){
     val sortedDays = remember(days) { days.sortedBy { it.date } }
-    val smoothed = remember(sortedDays, smoothingDays, valueOf) {
-        binomialSmoothing(sortedDays, smoothingDays, valueOf)
+    val smoothed = remember(smoothingSource, smoothingDays, start, end, valueOf) {
+        binomialSmoothingForPeriod(smoothingSource, smoothingDays, start, end, valueOf)
     }
     val axis = MaterialTheme.colorScheme.outlineVariant
     Row(Modifier.fillMaxWidth().height(140.dp)){
@@ -784,13 +787,14 @@ fun ValuePlot(days:List<DayEntry>,start:LocalDate,end:LocalDate,color:Color,smoo
 }
 
 @Composable
-fun Plot(days: List<DayEntry>, metric: Int, start: LocalDate, end: LocalDate, color: Color, smoothingDays: Int) {
+fun Plot(days: List<DayEntry>, metric: Int, start: LocalDate, end: LocalDate, color: Color, smoothingDays: Int, smoothingSource: List<DayEntry>) {
     ValuePlot(
         days = days,
         start = start,
         end = end,
         color = color,
         smoothingDays = smoothingDays,
+        smoothingSource = smoothingSource,
         valueOf = { day ->
             day.values()[metric]
         }
