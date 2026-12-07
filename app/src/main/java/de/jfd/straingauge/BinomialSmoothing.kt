@@ -8,7 +8,7 @@ data class SmoothedPoint(val epochDay: Double, val mean: Double, val deviation: 
 
 /** Centered binomial mean and population spread, using only complete daily windows.
  * Missing/null/non-finite values invalidate a window; zero remains a valid value.
- * The caller supplies the selected period, so no values outside it contribute.
+ * Supply all available data when smoothing across display boundaries.
  */
 fun binomialSmoothing(
     days: List<DayEntry>,
@@ -37,5 +37,30 @@ fun binomialSmoothing(
             } / weightSum
             add(SmoothedPoint(start + (width - 1) / 2.0, mean, sqrt(variance.coerceAtLeast(0.0))))
         }
+    }
+}
+
+/** Includes neighboring data independently of the visible period.
+ * Retains a neighboring center on each side so drawing can cross and be clipped
+ * exactly at display edges, including half-day centers for even window sizes.
+ */
+fun binomialSmoothingForPeriod(
+    all: List<DayEntry>,
+    width: Int,
+    start: LocalDate,
+    end: LocalDate,
+    valueOf: (DayEntry) -> Double?
+): List<SmoothedPoint> {
+    require(width == 3 || width == 7 || width == 10)
+    val contextStart = start.minusDays(width.toLong())
+    val contextEnd = end.plusDays(width.toLong())
+    val context = all.filter {
+        val date = LocalDate.parse(it.date)
+        date >= contextStart && date <= contextEnd
+    }
+    val firstCenter = start.toEpochDay() - 1.0
+    val lastCenter = end.toEpochDay() + 1.0
+    return binomialSmoothing(context, width, valueOf).filter {
+        it.epochDay >= firstCenter && it.epochDay <= lastCenter
     }
 }

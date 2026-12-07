@@ -75,4 +75,35 @@ class BinomialSmoothingTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun unsupportedWidthsAreRejected() { smooth(List(5) { 5.0 }, 5) }
+
+    @Test fun displayPeriodDoesNotChangeMeansAtItsEdges() {
+        val all = entries(List(80) { (it % 11).toDouble() })
+        val visibleStart = start.plusDays(20)
+        val visibleEnd = visibleStart.plusDays(27)
+        for (width in listOf(3, 7, 10)) {
+            val actual = binomialSmoothingForPeriod(all, width, visibleStart, visibleEnd) { it.demands }
+            val expected = binomialSmoothing(all, width) { it.demands }.filter {
+                it.epochDay >= visibleStart.toEpochDay() - 1.0 &&
+                    it.epochDay <= visibleEnd.toEpochDay() + 1.0
+            }
+            assertEquals(expected, actual)
+            assertTrue(actual.first().epochDay <= visibleStart.toEpochDay())
+            assertTrue(actual.last().epochDay >= visibleEnd.toEpochDay())
+        }
+    }
+
+    @Test fun contextValuesBeforeAndAfterDisplayContribute() {
+        val all = entries(listOf(0.0, 4.0, 8.0))
+        val center = start.plusDays(1)
+        val result = binomialSmoothingForPeriod(all, 3, center, center) { it.demands }
+        assertEquals(4.0, result.single().mean, 1e-12)
+        assertTrue(binomialSmoothing(listOf(all[1]), 3) { it.demands }.isEmpty())
+    }
+
+    @Test fun contextDoesNotInventValuesBeyondActualArchive() {
+        val all = entries(List(12) { 5.0 })
+        val result = binomialSmoothingForPeriod(all, 7, start, start.plusDays(11)) { it.demands }
+        assertEquals(start.toEpochDay() + 3.0, result.first().epochDay, 0.0)
+        assertEquals(start.toEpochDay() + 8.0, result.last().epochDay, 0.0)
+    }
 }
