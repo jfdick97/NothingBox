@@ -653,18 +653,15 @@ fun PeriodSelector(
     val density = LocalDensity.current
     val labelStyle = MaterialTheme.typography.labelLarge
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val slotWidth = with(density) {
-            // Round down in physical pixels so four chips never wrap due to rounding.
-            ((maxWidth.roundToPx() - 3 * 8.dp.roundToPx()) / 4)
-                .coerceAtLeast(0).toDp()
-        }
-        // Measure with the current locale, typography and accessibility font scale.
+        // FilterChip reserves both container and label padding (32 dp total).
         fun requiredWidth(label: String) = with(density) {
-            textMeasurer.measure(label, style = labelStyle).size.width.toDp() + 24.dp
+            textMeasurer.measure(label, style = labelStyle).size.width.toDp() + 32.dp
         }.coerceAtLeast(48.dp)
-        val fullFits = fullLabels.all { requiredWidth(it) <= slotWidth }
+        val fullFits = with(density) {
+            fullLabels.sumOf { requiredWidth(it).roundToPx() } +
+                3 * 8.dp.roundToPx() <= maxWidth.roundToPx()
+        }
         val labels = if (fullFits) fullLabels else shortLabels
-        val chipWidth = maxOf(slotWidth, labels.maxOf { requiredWidth(it) }).coerceAtMost(maxWidth)
         // On very narrow windows/large fonts, wrap instead of clipping controls.
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
@@ -676,12 +673,13 @@ fun PeriodSelector(
                 FilterChip(
                     selected = normalizedChartPeriod(selectedPeriod) == value,
                     onClick = { onPeriodSelected(value) },
-                    modifier = Modifier.width(chipWidth),
+                    modifier = Modifier.widthIn(min = 48.dp),
                     label = {
                         Text(
                             labels[index],
                             style = labelStyle,
                             maxLines = 1,
+                            softWrap = false,
                             modifier = Modifier.clearAndSetSemantics {
                                 contentDescription = fullLabels[index]
                             }

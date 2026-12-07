@@ -71,8 +71,14 @@ Both selectors consistently use 1 month / 2 months / 3 months / All (German:
 Restored legacy 28-day selection state maps to 30 days, including navigation.
 
 The selector measures actual label widths using the current locale, font and font
-scale. If full labels cannot fit in four equal-width chips, all month labels use
+scale. If full labels cannot fit in one row, all month labels use
 short forms together (Mon. / mo.). Full spoken labels remain available to screen
 readers. On very narrow windows or large font settings, chips wrap to another
 row instead of requiring horizontal scrolling to discover the last option.
 Check both selectors in German/English, portrait/landscape, and large-font mode.
+
+Label clipping fix: width estimation includes the chip's container and label
+padding (32 dp total). Chip width is intrinsic rather than forcibly constrained
+by an estimate; month labels have soft wrapping disabled so "Mon." cannot be
+pushed into an invisible second line. FlowRow wraps whole chips where needed.
+Verify "1 Mon. / 2 Mon. / 3 Mon." at narrow widths and enlarged font sizes.
