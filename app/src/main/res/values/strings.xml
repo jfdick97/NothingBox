@@ -277,6 +277,6 @@
     <string name="week_week">"KW %1$s · %2$s"</string>
     <string name="plot_smoothing">Glättung aller Diagramme</string>
     <string name="plot_smoothing_days">%1$d Tage</string>
-    <string name="plot_smoothing_explanation">Punkte: Tageswerte · feine gestrichelte Linie: Binomialmittel · Band: ± eine gewichtete Standardabweichung. Vollständige Fenster berücksichtigen auch vorhandene Werte vor und nach dem angezeigten Zeitraum.</string>
-    <string name="plot_smoothing_no_window">Für die Glättung fehlen %1$d aufeinanderfolgende Tage mit vollständigen Werten.</string>
+    <string name="plot_smoothing_explanation">Punkte: Tageswerte · gestrichelt: Binomialmittel · Band: ± eine gewichtete Standardabweichung. An Datenrändern werden verfügbare Gewichte neu normiert; innere Datenlücken bleiben offen.</string>
+    <string name="plot_smoothing_no_window">Für die Glättung liegen hier keine ausreichend zusammenhängenden Werte vor.</string>
 </resources>

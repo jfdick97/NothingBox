@@ -771,12 +771,12 @@ fun ValuePlot(days:List<DayEntry>,start:LocalDate,end:LocalDate,color:Color,smoo
                 previous?.let{(before,p) ->
                     if(LocalDate.parse(day.date).toEpochDay()-LocalDate.parse(before.date).toEpochDay()==1L)drawLine(color.copy(alpha = 0.35f),p,point,1.dp.toPx())
                 }
-                drawCircle(color,3.dp.toPx(),point);previous=day to point
+                drawCircle(color,2.dp.toPx(),point);previous=day to point
             }
         }
     }
     if (smoothed.isEmpty()) {
-        Text(tr(R.string.plot_smoothing_no_window, smoothingDays),
+        Text(tr(R.string.plot_smoothing_no_window),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }

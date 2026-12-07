@@ -96,14 +96,65 @@ class BinomialSmoothingTest {
         val all = entries(listOf(0.0, 4.0, 8.0))
         val center = start.plusDays(1)
         val result = binomialSmoothingForPeriod(all, 3, center, center) { it.demands }
-        assertEquals(4.0, result.single().mean, 1e-12)
+        assertEquals(4.0, result.single { it.epochDay == center.toEpochDay().toDouble() }.mean, 1e-12)
         assertTrue(binomialSmoothing(listOf(all[1]), 3) { it.demands }.isEmpty())
     }
 
     @Test fun contextDoesNotInventValuesBeyondActualArchive() {
         val all = entries(List(12) { 5.0 })
         val result = binomialSmoothingForPeriod(all, 7, start, start.plusDays(11)) { it.demands }
-        assertEquals(start.toEpochDay() + 3.0, result.first().epochDay, 0.0)
-        assertEquals(start.toEpochDay() + 8.0, result.last().epochDay, 0.0)
+        assertEquals(start.toEpochDay().toDouble(), result.first().epochDay, 0.0)
+        assertEquals(start.toEpochDay() + 11.0, result.last().epochDay, 0.0)
+    }
+
+    @Test fun truncatedThreeDayEdgesRenormalizeMeanAndSpread() {
+        val result = binomialSmoothing(entries(listOf(0.0, 4.0, 8.0)), 3, extendEdges = true) { it.demands }
+        assertEquals(3, result.size)
+        assertEquals(4.0 / 3.0, result.first().mean, 1e-12)
+        assertEquals(20.0 / 3.0, result.last().mean, 1e-12)
+        assertEquals(kotlin.math.sqrt(32.0 / 9.0), result.first().deviation, 1e-12)
+        assertEquals(kotlin.math.sqrt(32.0 / 9.0), result.last().deviation, 1e-12)
+    }
+
+    @Test fun allWidthsReachBothEndpointsAndPreserveConstants() {
+        for (width in listOf(3, 7, 10)) {
+            for (count in listOf(1, 2, 4, 20)) {
+                val result = binomialSmoothing(entries(List(count) { 5.0 }), width, extendEdges = true) { it.demands }
+                assertEquals(start.toEpochDay().toDouble(), result.first().epochDay, 0.0)
+                assertEquals(start.toEpochDay() + count - 1.0, result.last().epochDay, 0.0)
+                result.forEach {
+                    assertEquals(5.0, it.mean, 1e-12)
+                    assertEquals(0.0, it.deviation, 1e-12)
+                }
+            }
+        }
+    }
+
+    @Test fun extendedEdgesStillRejectInteriorHoles() {
+        val all = entries(List(20) { if (it == 9) null else 5.0 })
+        val missingDate = all.filterIndexed { i, _ -> i != 9 }
+        for (width in listOf(3, 7, 10)) {
+            val result = binomialSmoothing(all, width, extendEdges = true) { it.demands }
+            assertEquals(result, binomialSmoothing(missingDate, width, extendEdges = true) { it.demands })
+            assertFalse(result.any { kotlin.math.abs(it.epochDay - (start.toEpochDay() + 9.0)) < 1 })
+        }
+    }
+
+    @Test fun boundariesAreMetricSpecificAndDoNotExtrapolate() {
+        val all = entries(listOf(null, 2.0, 4.0, 8.0, null))
+        val result = binomialSmoothingForPeriod(all, 3, start.minusDays(10), start.plusDays(20)) { it.demands }
+        assertEquals(start.toEpochDay() + 1.0, result.first().epochDay, 0.0)
+        assertEquals(start.toEpochDay() + 3.0, result.last().epochDay, 0.0)
+    }
+
+    @Test fun tenDayEndpointKernelIsSymmetricUnderTimeReversal() {
+        val data = (0..19).map { (it % 7).toDouble() }
+        val forward = binomialSmoothing(entries(data), 10, extendEdges = true) { it.demands }
+        val reverse = binomialSmoothing(entries(data.reversed()), 10, extendEdges = true) { it.demands }.reversed()
+        assertEquals(forward.size, reverse.size)
+        forward.zip(reverse).forEach { (a, b) ->
+            assertEquals(a.mean, b.mean, 1e-12)
+            assertEquals(a.deviation, b.deviation, 1e-12)
+        }
     }
 }

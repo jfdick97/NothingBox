@@ -274,6 +274,6 @@
     <string name="week_week">"Week %1$s · %2$s"</string>
     <string name="plot_smoothing">Smoothing for all charts</string>
     <string name="plot_smoothing_days">%1$d days</string>
-    <string name="plot_smoothing_explanation">Dots: daily values · fine dashed line: binomial mean · band: ± one weighted standard deviation. Complete windows also include available values before and after the displayed period.</string>
-    <string name="plot_smoothing_no_window">Smoothing requires %1$d consecutive days with complete values.</string>
+    <string name="plot_smoothing_explanation">Dots: daily values · dashed: binomial mean · band: ± one weighted standard deviation. At data edges, available weights are renormalized; internal gaps remain open.</string>
+    <string name="plot_smoothing_no_window">There are not enough consecutive values here to show smoothing.</string>
 </resources>
