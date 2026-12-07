@@ -20,7 +20,7 @@ class BinomialSmoothingTest {
     }
 
     @Test fun constantsIncludingZeroHaveNoSpreadForEveryWidth() {
-        for (width in listOf(3, 7, 10)) {
+        for (width in listOf(3, 7, 10, 14)) {
             for (value in listOf(0.0, 5.0, 10.0)) {
                 val points = smooth(List(14) { value }, width)
                 assertEquals(14 - width + 1, points.size)
@@ -80,7 +80,7 @@ class BinomialSmoothingTest {
         val all = entries(List(80) { (it % 11).toDouble() })
         val visibleStart = start.plusDays(20)
         val visibleEnd = visibleStart.plusDays(27)
-        for (width in listOf(3, 7, 10)) {
+        for (width in listOf(3, 7, 10, 14)) {
             val actual = binomialSmoothingForPeriod(all, width, visibleStart, visibleEnd) { it.demands }
             val expected = binomialSmoothing(all, width) { it.demands }.filter {
                 it.epochDay >= visibleStart.toEpochDay() - 1.0 &&
@@ -117,7 +117,7 @@ class BinomialSmoothingTest {
     }
 
     @Test fun allWidthsReachBothEndpointsAndPreserveConstants() {
-        for (width in listOf(3, 7, 10)) {
+        for (width in listOf(3, 7, 10, 14)) {
             for (count in listOf(1, 2, 4, 20)) {
                 val result = binomialSmoothing(entries(List(count) { 5.0 }), width, extendEdges = true) { it.demands }
                 assertEquals(start.toEpochDay().toDouble(), result.first().epochDay, 0.0)
@@ -133,7 +133,7 @@ class BinomialSmoothingTest {
     @Test fun extendedEdgesStillRejectInteriorHoles() {
         val all = entries(List(20) { if (it == 9) null else 5.0 })
         val missingDate = all.filterIndexed { i, _ -> i != 9 }
-        for (width in listOf(3, 7, 10)) {
+        for (width in listOf(3, 7, 10, 14)) {
             val result = binomialSmoothing(all, width, extendEdges = true) { it.demands }
             assertEquals(result, binomialSmoothing(missingDate, width, extendEdges = true) { it.demands })
             assertFalse(result.any { kotlin.math.abs(it.epochDay - (start.toEpochDay() + 9.0)) < 1 })
@@ -156,5 +156,18 @@ class BinomialSmoothingTest {
             assertEquals(a.mean, b.mean, 1e-12)
             assertEquals(a.deviation, b.deviation, 1e-12)
         }
+    }
+
+    @Test fun fixedFourteenDayKernelHasCorrectMeanAndSpread() {
+        assertEquals(14, CHART_SMOOTHING_DAYS)
+        val point = smooth((0..13).map { it.toDouble() }, CHART_SMOOTHING_DAYS).single()
+        assertEquals(start.toEpochDay() + 6.5, point.epochDay, 0.0)
+        assertEquals(6.5, point.mean, 1e-12)
+        assertEquals(kotlin.math.sqrt(13.0 / 4.0), point.deviation, 1e-12)
+    }
+
+    @Test fun fourteenDayImpulseUsesOrderThirteenWeights() {
+        val values = List(14) { if (it == 6) 10.0 else 0.0 }
+        assertEquals(10.0 * 1716.0 / 8192.0, smooth(values, 14).single().mean, 1e-12)
     }
 }

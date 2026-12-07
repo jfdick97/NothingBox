@@ -275,9 +275,7 @@
     <string name="week_previous_week" formatted="false">"Vorherige Woche"</string>
     <string name="week_previous_year" formatted="false">"Vorheriges Jahr"</string>
     <string name="week_week">"KW %1$s · %2$s"</string>
-    <string name="plot_smoothing">Glättung aller Diagramme</string>
-    <string name="plot_smoothing_days">%1$d Tage</string>
-    <string name="plot_smoothing_explanation">Punkte: Tageswerte · gestrichelt: Binomialmittel · Band: ± eine gewichtete Standardabweichung. An Datenrändern werden verfügbare Gewichte neu normiert; innere Datenlücken bleiben offen.</string>
+    <string name="plot_smoothing_explanation">Punkte: Tageswerte · gestrichelt: 14-Tage-Binomialmittel · Band: ± eine gewichtete Standardabweichung. An Datenrändern werden verfügbare Gewichte neu normiert; innere Datenlücken bleiben offen.</string>
     <string name="plot_smoothing_no_window">Für die Glättung liegen hier keine ausreichend zusammenhängenden Werte vor.</string>
     <string name="ui_2_months">2 Monate</string>
     <string name="chart_previous_period">Älteren Zeitraum anzeigen</string>

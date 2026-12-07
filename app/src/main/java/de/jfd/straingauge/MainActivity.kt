@@ -305,12 +305,7 @@ fun Dashboard(all:List<DayEntry>,onOpenEntries: () -> Unit){
         )
     }
 
-    var smoothingDays by rememberSaveable {
-        mutableIntStateOf(
-            displayPreferences.getInt("smoothing_days", 7)
-                .takeIf { it in listOf(3, 7, 10) } ?: 7
-        )
-    }
+    val smoothingDays = CHART_SMOOTHING_DAYS
 
     var showStressStatistics by rememberSaveable {
         mutableStateOf(
@@ -329,22 +324,6 @@ fun Dashboard(all:List<DayEntry>,onOpenEntries: () -> Unit){
             selectedPeriod = period,
             onPeriodSelected = { period = it; chartOffset = 0f }
         )
-        Text(tr(R.string.plot_smoothing), style = MaterialTheme.typography.titleSmall)
-        Row(
-            modifier = Modifier.horizontalScroll(rememberScrollState()),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            listOf(3, 7, 10).forEach { width ->
-                FilterChip(
-                    selected = smoothingDays == width,
-                    onClick = {
-                        smoothingDays = width
-                        displayPreferences.edit().putInt("smoothing_days", width).apply()
-                    },
-                    label = { Text(tr(R.string.plot_smoothing_days, width)) }
-                )
-            }
-        }
         Text(
             tr(R.string.plot_smoothing_explanation),
             style = MaterialTheme.typography.bodySmall,

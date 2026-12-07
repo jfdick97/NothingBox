@@ -272,9 +272,7 @@
     <string name="week_previous_week" formatted="false">"Previous week"</string>
     <string name="week_previous_year" formatted="false">"Previous year"</string>
     <string name="week_week">"Week %1$s · %2$s"</string>
-    <string name="plot_smoothing">Smoothing for all charts</string>
-    <string name="plot_smoothing_days">%1$d days</string>
-    <string name="plot_smoothing_explanation">Dots: daily values · dashed: binomial mean · band: ± one weighted standard deviation. At data edges, available weights are renormalized; internal gaps remain open.</string>
+    <string name="plot_smoothing_explanation">Dots: daily values · dashed: 14-day binomial mean · band: ± one weighted standard deviation. At data edges, available weights are renormalized; internal gaps remain open.</string>
     <string name="plot_smoothing_no_window">There are not enough consecutive values here to show smoothing.</string>
     <string name="ui_2_months">2 months</string>
     <string name="chart_previous_period">Show an earlier period</string>

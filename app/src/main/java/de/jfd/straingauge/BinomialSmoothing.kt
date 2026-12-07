@@ -4,6 +4,9 @@ import java.time.LocalDate
 import kotlin.math.floor
 import kotlin.math.sqrt
 
+/** Fixed smoothing width shared by all dashboard charts. */
+const val CHART_SMOOTHING_DAYS = 14
+
 /** Calendar position may be a half day for an even-sized window. */
 data class SmoothedPoint(val epochDay: Double, val mean: Double, val deviation: Double)
 
@@ -18,7 +21,7 @@ fun binomialSmoothing(
     extendEdges: Boolean = false,
     valueOf: (DayEntry) -> Double?
 ): List<SmoothedPoint> {
-    require(width == 3 || width == 7 || width == 10)
+    require(width == 3 || width == 7 || width == 10 || width == 14)
     val values = days.associate { day ->
         LocalDate.parse(day.date).toEpochDay() to valueOf(day)?.takeIf { it.isFinite() }
     }

@@ -66,10 +66,10 @@ def main():
         print('Arial unavailable; preview uses DejaVu Sans.')
     rng=np.random.default_rng(42)
     rows=[
-        ('7 Tage · schwankend', 7, np.clip(5+1.6*np.sin(np.arange(28)/3)+rng.normal(0,.6,28),0,10)),
-        ('10 Tage · steigender Verlauf',10,np.clip(np.linspace(1,9,28)+rng.normal(0,.6,28),0,10)),
-        ('7 Tage · Datenlücke',7,np.clip(5+np.sin(np.arange(28)/2)+rng.normal(0,.7,28),0,10)),
-        ('10 Tage · 90 Tageswerte',10,np.clip(5+2*np.sin(np.arange(90)/8)+rng.normal(0,1.1,90),0,10))]
+        ('14 Tage · schwankend', 14, np.clip(5+1.6*np.sin(np.arange(28)/3)+rng.normal(0,.6,28),0,10)),
+        ('14 Tage · steigender Verlauf',14,np.clip(np.linspace(1,9,28)+rng.normal(0,.6,28),0,10)),
+        ('14 Tage · Datenlücke',14,np.clip(5+np.sin(np.arange(28)/2)+rng.normal(0,.7,28),0,10)),
+        ('14 Tage · 90 Tageswerte',14,np.clip(5+2*np.sin(np.arange(90)/8)+rng.normal(0,1.1,90),0,10))]
     dpi=120
     with plt.rc_context({'font.family':font,'font.size':8,'xtick.direction':'in','ytick.direction':'in','xtick.top':True,'ytick.right':True}):
         fig,axes=plt.subplots(4,3,figsize=(10,7.8),dpi=dpi,layout='constrained')
