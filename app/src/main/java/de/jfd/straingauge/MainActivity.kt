@@ -41,6 +41,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -272,7 +275,7 @@ fun App(model:AppModel){
 @Composable
 fun Dashboard(all:List<DayEntry>,onOpenEntries: () -> Unit){
     val metricColors = metricColorsForTheme()
-    var period by rememberSaveable{mutableIntStateOf(28)}
+    var period by rememberSaveable{mutableIntStateOf(30)}
     var selectedWeekText by rememberSaveable {
         mutableStateOf(monday().toString())
     }
@@ -282,7 +285,7 @@ fun Dashboard(all:List<DayEntry>,onOpenEntries: () -> Unit){
     }
     var chartOffset by rememberSaveable { mutableFloatStateOf(0f) }
     val dates = remember(all) { all.map { LocalDate.parse(it.date) } }
-    val window = chartWindow(dates, today, period, chartOffset)
+    val window = chartWindow(dates, today, normalizedChartPeriod(period), chartOffset)
     val start = window.start
     val end = window.end
     val navigation = ChartNavigation(
@@ -336,7 +339,7 @@ fun Dashboard(all:List<DayEntry>,onOpenEntries: () -> Unit){
                     icon = Icons.Filled.ChevronLeft,
                     label = tr(R.string.chart_previous_period),
                     enabled = window.offsetDays < window.maxOffsetDays,
-                    onClick = { navigation.onPanDays(period.toFloat()) }
+                    onClick = { navigation.onPanDays(normalizedChartPeriod(period).toFloat()) }
                 )
                 Text(tr(R.string.chart_swipe_hint), modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.bodySmall)
@@ -344,7 +347,7 @@ fun Dashboard(all:List<DayEntry>,onOpenEntries: () -> Unit){
                     icon = Icons.Filled.ChevronRight,
                     label = tr(R.string.chart_next_period),
                     enabled = window.offsetDays > 0f,
-                    onClick = { navigation.onPanDays(-period.toFloat()) }
+                    onClick = { navigation.onPanDays(-normalizedChartPeriod(period).toFloat()) }
                 )
                 TextButton(enabled = window.offsetDays > 0f, onClick = { chartOffset = 0f }) {
                     Text(tr(R.string.chart_latest))
@@ -631,30 +634,57 @@ fun StressStatisticsCard(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PeriodSelector(
     selectedPeriod: Int,
     onPeriodSelected: (Int) -> Unit
 ) {
-    Row(
-        modifier = Modifier.horizontalScroll(rememberScrollState()),
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        listOf(
-            28 to tr(R.string.ui_4_weeks),
-            60 to tr(R.string.ui_2_months),
-            90 to tr(R.string.ui_3_months),
-            0 to tr(R.string.ui_all)
-        ).forEach { (value, label) ->
-            FilterChip(
-                selected = selectedPeriod == value,
-                onClick = {
-                    onPeriodSelected(value)
-                },
-                label = {
-                    Text(label)
-                }
-            )
+    val periods = listOf(30, 60, 90, 0)
+    val fullLabels = listOf(
+        tr(R.string.period_one_month), tr(R.string.period_two_months),
+        tr(R.string.period_three_months), tr(R.string.ui_all)
+    )
+    val shortLabels = listOf(
+        tr(R.string.period_one_month_short), tr(R.string.period_two_months_short),
+        tr(R.string.period_three_months_short), tr(R.string.ui_all)
+    )
+    val textMeasurer = rememberTextMeasurer()
+    val density = LocalDensity.current
+    val labelStyle = MaterialTheme.typography.labelLarge
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val slotWidth = ((maxWidth - 24.dp) / 4).coerceAtLeast(0.dp)
+        // Measure with the current locale, typography and accessibility font scale.
+        fun requiredWidth(label: String) = with(density) {
+            textMeasurer.measure(label, style = labelStyle).size.width.toDp() + 24.dp
+        }.coerceAtLeast(48.dp)
+        val fullFits = fullLabels.all { requiredWidth(it) <= slotWidth }
+        val labels = if (fullFits) fullLabels else shortLabels
+        val chipWidth = maxOf(slotWidth, labels.maxOf { requiredWidth(it) }).coerceAtMost(maxWidth)
+        // On very narrow windows/large fonts, wrap instead of clipping controls.
+        FlowRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalArrangement = Arrangement.spacedBy(0.dp),
+            maxItemsInEachRow = 4
+        ) {
+            periods.forEachIndexed { index, value ->
+                FilterChip(
+                    selected = normalizedChartPeriod(selectedPeriod) == value,
+                    onClick = { onPeriodSelected(value) },
+                    modifier = Modifier.width(chipWidth),
+                    label = {
+                        Text(
+                            labels[index],
+                            style = labelStyle,
+                            maxLines = 1,
+                            modifier = Modifier.clearAndSetSemantics {
+                                contentDescription = fullLabels[index]
+                            }
+                        )
+                    }
+                )
+            }
         }
     }
 }

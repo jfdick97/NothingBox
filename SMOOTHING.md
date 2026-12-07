@@ -24,9 +24,9 @@ the band has alpha 0.16, and raw daily connectors have alpha 0.35.
 
 ## Time windows and navigation
 
-Both linked period selectors offer 4 weeks (28 days), 2 months (60 days), 3 months
+Both linked period selectors offer 1 month (30 days), 2 months (60 days), 3 months
 (90 days), and all. Fixed windows retain their calendar width for short archives.
-Monday dividers appear in 28/60-day views and in all-mode spans up to 60 days.
+Monday dividers appear in 30/60-day views and in all-mode spans up to 60 days.
 90-day views and longer all-mode spans omit dividers. Individual dots are hidden
 above 60 visible days; faint daily segments, mean, and band remain.
 
@@ -61,5 +61,18 @@ Manual phone checks:
 3. Swipe each chart including stress, fling to both bounds, and confirm that
    dates, summaries and factors move together while vertical scrolling works.
 4. Check arrows, Latest, and both linked period selectors.
-5. Check Monday dividers and marker visibility at 28/60/90 days and all-mode
+5. Check Monday dividers and marker visibility at 30/60/90 days and all-mode
    spans of exactly 60/61 days, in both languages and both themes.
+
+## Responsive period labels
+
+Both selectors consistently use 1 month / 2 months / 3 months / All (German:
+1 Monat / 2 Monate / 3 Monate / Alles). The windows are fixed 30/60/90 days.
+Restored legacy 28-day selection state maps to 30 days, including navigation.
+
+The selector measures actual label widths using the current locale, font and font
+scale. If full labels cannot fit in four equal-width chips, all month labels use
+short forms together (Mon. / mo.). Full spoken labels remain available to screen
+readers. On very narrow windows or large font settings, chips wrap to another
+row instead of requiring horizontal scrolling to discover the last option.
+Check both selectors in German/English, portrait/landscape, and large-font mode.

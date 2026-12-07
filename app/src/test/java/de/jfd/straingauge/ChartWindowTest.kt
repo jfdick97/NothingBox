@@ -12,7 +12,7 @@ class ChartWindowTest {
     private val archive = listOf(today, first) // Intentionally unsorted.
 
     @Test fun fixedWindowLengthsAndLatestDefault() {
-        for (period in listOf(28, 60, 90)) {
+        for (period in listOf(30, 60, 90)) {
             val window = chartWindow(archive, today, period, 0f)
             assertEquals(period.toLong(), ChronoUnit.DAYS.between(window.start, window.end) + 1)
             assertEquals(today, window.end)
@@ -31,7 +31,7 @@ class ChartWindowTest {
     }
 
     @Test fun weekAndMarkerRulesIncludeThresholdExactly() {
-        assertTrue(chartWindow(archive, today, 28, 0f).showWeeks)
+        assertTrue(chartWindow(archive, today, 30, 0f).showWeeks)
         assertTrue(chartWindow(archive, today, 60, 0f).showWeeks)
         assertFalse(chartWindow(archive, today, 90, 0f).showWeeks)
         assertFalse(chartWindow(archive, today, 90, 0f).showPoints)
@@ -45,7 +45,7 @@ class ChartWindowTest {
     }
 
     @Test fun shortOrEmptyArchivesCannotBePanned() {
-        assertEquals(0f, chartWindow(emptyList(), today, 28, 100f).maxOffsetDays, 0f)
+        assertEquals(0f, chartWindow(emptyList(), today, 30, 100f).maxOffsetDays, 0f)
         assertEquals(0f, chartWindow(listOf(today.minusDays(5), today), today, 60, 100f).offsetDays, 0f)
     }
 
@@ -64,5 +64,10 @@ class ChartWindowTest {
         assertEquals(listOf(LocalDate.of(2026, 12, 28), LocalDate.of(2027, 1, 4), LocalDate.of(2027, 1, 11)), weeks)
         assertTrue(weeks.all { it.dayOfWeek == DayOfWeek.MONDAY })
         assertEquals(listOf(weeks.first()), weekStarts(weeks.first(), weeks.first()))
+    }
+
+    @Test fun restoredFourWeekSelectionMigratesToThirtyDays() {
+        assertEquals(30, normalizedChartPeriod(28))
+        assertEquals(chartWindow(archive, today, 30, 20f), chartWindow(archive, today, 28, 20f))
     }
 }

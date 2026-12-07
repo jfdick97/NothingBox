@@ -6,7 +6,7 @@ import java.time.temporal.ChronoUnit
 import java.time.temporal.TemporalAdjusters
 import kotlin.math.roundToLong
 
-/** A calendar viewport, independent of metric completeness. 2/3 months = 60/90 days. */
+/** A calendar viewport, independent of metric completeness. 1/2/3 months = 30/60/90 days. */
 data class ChartWindow(
     val start: LocalDate,
     val end: LocalDate,
@@ -16,18 +16,22 @@ data class ChartWindow(
     val showPoints: Boolean
 )
 
+/** Map restored state from the former 4-week selection to the new 1-month view. */
+fun normalizedChartPeriod(period: Int): Int = if (period == 28) 30 else period
+
 fun chartWindow(dates: List<LocalDate>, today: LocalDate, period: Int, offset: Float): ChartWindow {
-    require(period in listOf(0, 28, 60, 90))
+    val length = normalizedChartPeriod(period)
+    require(length in listOf(0, 30, 60, 90))
     val latest = maxOf(today, dates.maxOrNull() ?: today)
-    val first = dates.minOrNull() ?: latest.minusDays(27)
-    val maximum = if (period == 0) 0f else
-        (ChronoUnit.DAYS.between(first, latest) - period + 1).coerceAtLeast(0L).toFloat()
+    val first = dates.minOrNull() ?: latest.minusDays(29)
+    val maximum = if (length == 0) 0f else
+        (ChronoUnit.DAYS.between(first, latest) - length + 1).coerceAtLeast(0L).toFloat()
     val bounded = offset.takeIf { it.isFinite() }?.coerceIn(0f, maximum) ?: 0f
     val end = latest.minusDays(bounded.roundToLong())
-    val start = if (period == 0) first else end.minusDays(period.toLong() - 1)
+    val start = if (length == 0) first else end.minusDays(length.toLong() - 1)
     val visibleDays = ChronoUnit.DAYS.between(start, end) + 1
     return ChartWindow(start, end, maximum, bounded,
-        showWeeks = period == 28 || period == 60 || (period == 0 && visibleDays <= 60),
+        showWeeks = length == 30 || length == 60 || (length == 0 && visibleDays <= 60),
         showPoints = visibleDays <= 60)
 }
 
