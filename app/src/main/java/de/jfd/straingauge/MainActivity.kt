@@ -12,6 +12,12 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.rememberScrollableState
+import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -274,8 +280,21 @@ fun Dashboard(all:List<DayEntry>,onOpenEntries: () -> Unit){
     val trendAssessment = remember(all, today) {
         assessTrends(all, today)
     }
-    val end=maxOf(today,all.lastOrNull()?.let{LocalDate.parse(it.date)} ?: today)
-    val start=if(period==0) all.firstOrNull()?.let{LocalDate.parse(it.date)} ?: end.minusDays(27) else end.minusDays(period.toLong()-1)
+    var chartOffset by rememberSaveable { mutableFloatStateOf(0f) }
+    val dates = remember(all) { all.map { LocalDate.parse(it.date) } }
+    val window = chartWindow(dates, today, period, chartOffset)
+    val start = window.start
+    val end = window.end
+    val navigation = ChartNavigation(
+        canScroll = window.maxOffsetDays > 0f,
+        showWeeks = window.showWeeks,
+        showPoints = window.showPoints,
+        onPanDays = { delta ->
+            val before = chartOffset.coerceIn(0f, window.maxOffsetDays)
+            chartOffset = (before + delta).coerceIn(0f, window.maxOffsetDays)
+            chartOffset - before
+        }
+    )
     val days=all.filter{LocalDate.parse(it.date)>=start && LocalDate.parse(it.date)<=end}
     val dashboardContext = LocalContext.current
 
@@ -308,7 +327,7 @@ fun Dashboard(all:List<DayEntry>,onOpenEntries: () -> Unit){
         TrendCard(trendAssessment)
         PeriodSelector(
             selectedPeriod = period,
-            onPeriodSelected = { period = it }
+            onPeriodSelected = { period = it; chartOffset = 0f }
         )
         Text(tr(R.string.plot_smoothing), style = MaterialTheme.typography.titleSmall)
         Row(
@@ -332,6 +351,31 @@ fun Dashboard(all:List<DayEntry>,onOpenEntries: () -> Unit){
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Text(tr(R.string.ui_recorded_days, start.format(german), end.format(german), days.size),style=MaterialTheme.typography.labelMedium)
+        if (navigation.canScroll) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                AppIconButton(
+                    icon = Icons.Filled.ChevronLeft,
+                    label = tr(R.string.chart_previous_period),
+                    enabled = window.offsetDays < window.maxOffsetDays,
+                    onClick = { navigation.onPanDays(period.toFloat()) }
+                )
+                Text(tr(R.string.chart_swipe_hint), modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodySmall)
+                AppIconButton(
+                    icon = Icons.Filled.ChevronRight,
+                    label = tr(R.string.chart_next_period),
+                    enabled = window.offsetDays > 0f,
+                    onClick = { navigation.onPanDays(-period.toFloat()) }
+                )
+                TextButton(enabled = window.offsetDays > 0f, onClick = { chartOffset = 0f }) {
+                    Text(tr(R.string.chart_latest))
+                }
+            }
+        }
+        if (!window.showPoints) {
+            Text(tr(R.string.chart_points_hidden), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
         if(all.isEmpty()){
             Card(colors=CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.secondaryContainer,
@@ -352,7 +396,7 @@ fun Dashboard(all:List<DayEntry>,onOpenEntries: () -> Unit){
                         Text(name,style=MaterialTheme.typography.titleMedium,color=metricColors[m])
                         Text(if(values.isEmpty())tr(R.string.ui_no_values) else "Ø ${number(values.average())}",style=MaterialTheme.typography.labelLarge)
                     }
-                    Plot(days,m,start,end,metricColors[m],smoothingDays,all)
+                    Plot(days,m,start,end,metricColors[m],smoothingDays,all,navigation)
                     val latest=days.lastOrNull{it.values()[m]!=null}
                     Text(if(latest==null)tr(R.string.ui_no_value_recorded_yet) else tr(R.string.ui_latest, number(latest.values()[m]), displayDate(latest.date)),style=MaterialTheme.typography.labelSmall)
                 }
@@ -390,7 +434,8 @@ fun Dashboard(all:List<DayEntry>,onOpenEntries: () -> Unit){
                 start = start,
                 end = end,
                 smoothingDays = smoothingDays,
-                smoothingSource = all
+                smoothingSource = all,
+                navigation = navigation
             )
         }
         val selectedWeek = LocalDate.parse(selectedWeekText)
@@ -474,7 +519,7 @@ fun Dashboard(all:List<DayEntry>,onOpenEntries: () -> Unit){
 
         PeriodSelector(
             selectedPeriod = period,
-            onPeriodSelected = { period = it }
+            onPeriodSelected = { period = it; chartOffset = 0f }
         )
 
         if (counts.isEmpty()) {
@@ -517,7 +562,8 @@ fun StressStatisticsCard(
     start: LocalDate,
     end: LocalDate,
     smoothingDays: Int,
-    smoothingSource: List<DayEntry>
+    smoothingSource: List<DayEntry>,
+    navigation: ChartNavigation
 ) {
     val values = days.mapNotNull {
         it.stressIndex()
@@ -586,6 +632,7 @@ fun StressStatisticsCard(
                     color = stressColor,
                     smoothingDays = smoothingDays,
                     smoothingSource = smoothingSource,
+                    navigation = navigation,
                     valueOf = { day ->
                         day.stressIndex()
                     }
@@ -616,6 +663,7 @@ fun PeriodSelector(
     ) {
         listOf(
             28 to tr(R.string.ui_4_weeks),
+            60 to tr(R.string.ui_2_months),
             90 to tr(R.string.ui_3_months),
             0 to tr(R.string.ui_all)
         ).forEach { (value, label) ->
@@ -751,17 +799,37 @@ fun EntriesScreen(
 }
 
 @Composable
-fun ValuePlot(days:List<DayEntry>,start:LocalDate,end:LocalDate,color:Color,smoothingDays:Int,smoothingSource:List<DayEntry>,valueOf: (DayEntry) -> Double?){
+fun ValuePlot(days:List<DayEntry>,start:LocalDate,end:LocalDate,color:Color,smoothingDays:Int,smoothingSource:List<DayEntry>,navigation:ChartNavigation,valueOf: (DayEntry) -> Double?){
     val sortedDays = remember(days) { days.sortedBy { it.date } }
-    val smoothed = remember(smoothingSource, smoothingDays, start, end, valueOf) {
-        binomialSmoothingForPeriod(smoothingSource, smoothingDays, start, end, valueOf)
+    val allSmoothed = remember(smoothingSource, smoothingDays, valueOf) {
+        binomialSmoothing(smoothingSource, smoothingDays, extendEdges = true, valueOf = valueOf)
+    }
+    val smoothed = remember(allSmoothed, start, end) {
+        allSmoothed.filter { it.epochDay >= start.toEpochDay() - 1.0 && it.epochDay <= end.toEpochDay() + 1.0 }
+    }
+    val weeks = remember(start, end, navigation.showWeeks) {
+        if (navigation.showWeeks) weekStarts(start, end) else emptyList()
+    }
+    var plotWidth by remember { mutableIntStateOf(1) }
+    val panState = rememberScrollableState { pixels ->
+        val daysPerPixel = max(1L, end.toEpochDay() - start.toEpochDay()).toFloat() / plotWidth
+        navigation.onPanDays(pixels * daysPerPixel) / daysPerPixel
     }
     val axis = MaterialTheme.colorScheme.outlineVariant
     Row(Modifier.fillMaxWidth().height(140.dp)){
         Column(Modifier.width(24.dp).fillMaxHeight(),verticalArrangement=Arrangement.SpaceBetween){listOf("10","5","0").forEach{Text(it,style=MaterialTheme.typography.labelSmall)}}
-        Canvas(Modifier.weight(1f).fillMaxHeight().padding(vertical=6.dp)){
+        Canvas(Modifier.weight(1f).fillMaxHeight().padding(vertical=6.dp)
+            .onSizeChanged { plotWidth = it.width.coerceAtLeast(1) }
+            .scrollable(state = panState, orientation = Orientation.Horizontal, enabled = navigation.canScroll)) {
             val span=max(1L,end.toEpochDay()-start.toEpochDay()).toFloat()
             listOf(0f,.5f,1f).forEach{fraction ->drawLine(axis,Offset(0f,size.height*fraction),Offset(size.width,size.height*fraction),1.dp.toPx())}
+            clipRect {
+                weeks.forEach { monday ->
+                    val x = ((monday.toEpochDay() - start.toEpochDay() - 0.5) / span * size.width).toFloat()
+                    drawLine(axis, Offset(x, 0f), Offset(x, size.height), 0.75.dp.toPx(),
+                        pathEffect = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 3.dp.toPx())))
+                }
+            }
             drawSmoothedSeries(smoothed, start, end, color)
             var previous:Pair<DayEntry,Offset>?=null
             sortedDays.forEach{day ->
@@ -771,7 +839,8 @@ fun ValuePlot(days:List<DayEntry>,start:LocalDate,end:LocalDate,color:Color,smoo
                 previous?.let{(before,p) ->
                     if(LocalDate.parse(day.date).toEpochDay()-LocalDate.parse(before.date).toEpochDay()==1L)drawLine(color.copy(alpha = 0.35f),p,point,1.dp.toPx())
                 }
-                drawCircle(color,2.dp.toPx(),point);previous=day to point
+                if (navigation.showPoints) drawCircle(color,2.dp.toPx(),point)
+                previous=day to point
             }
         }
     }
@@ -787,7 +856,7 @@ fun ValuePlot(days:List<DayEntry>,start:LocalDate,end:LocalDate,color:Color,smoo
 }
 
 @Composable
-fun Plot(days: List<DayEntry>, metric: Int, start: LocalDate, end: LocalDate, color: Color, smoothingDays: Int, smoothingSource: List<DayEntry>) {
+fun Plot(days: List<DayEntry>, metric: Int, start: LocalDate, end: LocalDate, color: Color, smoothingDays: Int, smoothingSource: List<DayEntry>, navigation: ChartNavigation) {
     ValuePlot(
         days = days,
         start = start,
@@ -795,6 +864,7 @@ fun Plot(days: List<DayEntry>, metric: Int, start: LocalDate, end: LocalDate, co
         color = color,
         smoothingDays = smoothingDays,
         smoothingSource = smoothingSource,
+        navigation = navigation,
         valueOf = { day ->
             day.values()[metric]
         }

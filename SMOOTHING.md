@@ -60,3 +60,39 @@ remains subordinate in both themes. Ninety-day plots are still dense at phone
 width; individual values cannot all be read precisely from this overview.
 Internal gaps remain visible and no smoothing crosses them. On-device visual QA
 is still needed, particularly display scaling and physical contrast.
+
+## Time windows, weekly dividers, and navigation
+
+Both linked period selectors now offer 4 weeks (28 days), 2 months (60 days),
+3 months (90 days), and all. Fixed windows retain their full calendar width even
+if the archive is shorter. Week dividers are dashed neutral vertical lines at
+Monday boundaries in the 28- and 60-day windows. All shows dividers only if its
+entire visible calendar span is at most 60 days; 90-day mode never shows them.
+Daily marker dots are hidden for visible spans over 60 days. Faint daily line
+segments, the binomial mean, and deviation band remain; missing days still break
+lines. Dot radius remains 2 dp in shorter views.
+
+Where an archive extends outside a fixed window, swiping any chart horizontally
+pans one shared calendar viewport, with fling support and clamped bounds. Dragging
+right moves to older dates. All four metrics, the stress chart, visible date
+labels, period summaries, and factor counts follow the same viewport. The
+separate weekly-statistics card keeps its explicitly selected week. Earlier/later
+buttons provide an alternative to gestures and Latest returns to the latest
+window. Changing period resets the viewport to the latest dates; both selectors
+remain linked. All has no outside dates and does not pan.
+
+Viewport math is tested for window lengths, bounds, sparse/unsorted and short
+archives, all-mode thresholds at 60/61 days, future records, and ISO Monday
+boundaries across a year change. Smoothing is cached independently of panning.
+
+Additional phone checks:
+
+1. With more than 90 days of data, drag each chart left/right, including stress.
+   Verify the common date labels, summaries, and factors move with the chart.
+2. Fling to both archive bounds and check that vertical dashboard scrolling still
+   works. Check the arrow buttons and Latest as alternatives to gestures.
+3. Switch both linked selectors between 28/60/90/all. Check weekly dividers and
+   marker visibility for all spans of exactly 60 and 61 days.
+4. Check month/year transitions, internal data gaps, and short/empty archives.
+5. Check on a phone in both languages and both themes; gestures have not been
+   exercised on a device in the development environment.

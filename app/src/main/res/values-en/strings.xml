@@ -276,4 +276,10 @@
     <string name="plot_smoothing_days">%1$d days</string>
     <string name="plot_smoothing_explanation">Dots: daily values · dashed: binomial mean · band: ± one weighted standard deviation. At data edges, available weights are renormalized; internal gaps remain open.</string>
     <string name="plot_smoothing_no_window">There are not enough consecutive values here to show smoothing.</string>
+    <string name="ui_2_months">2 months</string>
+    <string name="chart_previous_period">Show an earlier period</string>
+    <string name="chart_next_period">Show a later period</string>
+    <string name="chart_latest">Latest</string>
+    <string name="chart_swipe_hint">Swipe any chart sideways to move the shared time window.</string>
+    <string name="chart_points_hidden">Over 60 days: individual dots hidden. Daily curve, mean and deviation band remain visible.</string>
 </resources>

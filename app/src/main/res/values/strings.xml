@@ -279,4 +279,10 @@
     <string name="plot_smoothing_days">%1$d Tage</string>
     <string name="plot_smoothing_explanation">Punkte: Tageswerte · gestrichelt: Binomialmittel · Band: ± eine gewichtete Standardabweichung. An Datenrändern werden verfügbare Gewichte neu normiert; innere Datenlücken bleiben offen.</string>
     <string name="plot_smoothing_no_window">Für die Glättung liegen hier keine ausreichend zusammenhängenden Werte vor.</string>
+    <string name="ui_2_months">2 Monate</string>
+    <string name="chart_previous_period">Älteren Zeitraum anzeigen</string>
+    <string name="chart_next_period">Neueren Zeitraum anzeigen</string>
+    <string name="chart_latest">Aktuell</string>
+    <string name="chart_swipe_hint">Diagramme seitlich wischen, um den Zeitraum gemeinsam zu verschieben.</string>
+    <string name="chart_points_hidden">Über 60 Tage: Einzelpunkte ausgeblendet. Tageskurve, Mittelwert und Streuungsband bleiben sichtbar.</string>
 </resources>
