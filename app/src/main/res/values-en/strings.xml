@@ -272,8 +272,18 @@
     <string name="week_previous_week" formatted="false">"Previous week"</string>
     <string name="week_previous_year" formatted="false">"Previous year"</string>
     <string name="week_week">"Week %1$s · %2$s"</string>
-    <string name="plot_smoothing">Smoothing for all charts</string>
-    <string name="plot_smoothing_days">%1$d days</string>
-    <string name="plot_smoothing_explanation">Dots: daily values · fine dashed line: binomial mean · band: ± one weighted standard deviation. Complete windows also include available values before and after the displayed period.</string>
-    <string name="plot_smoothing_no_window">Smoothing requires %1$d consecutive days with complete values.</string>
+    <string name="plot_smoothing_explanation">Dots: daily values · dashed: 14-day binomial mean · band: ± one weighted standard deviation. At data edges, available weights are renormalized; internal gaps remain open.</string>
+    <string name="plot_smoothing_no_window">There are not enough consecutive values here to show smoothing.</string>
+    <string name="ui_2_months">2 months</string>
+    <string name="chart_previous_period">Show an earlier period</string>
+    <string name="chart_next_period">Show a later period</string>
+    <string name="chart_latest">Latest</string>
+    <string name="chart_swipe_hint">Swipe any chart sideways to move the shared time window.</string>
+    <string name="chart_points_hidden">Over 60 days: individual dots hidden. Daily curve, mean and deviation band remain visible.</string>
+    <string name="period_one_month">1 month</string>
+    <string name="period_two_months">2 months</string>
+    <string name="period_three_months">3 months</string>
+    <string name="period_one_month_short">1 mo.</string>
+    <string name="period_two_months_short">2 mo.</string>
+    <string name="period_three_months_short">3 mo.</string>
 </resources>
