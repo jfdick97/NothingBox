@@ -653,7 +653,11 @@ fun PeriodSelector(
     val density = LocalDensity.current
     val labelStyle = MaterialTheme.typography.labelLarge
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val slotWidth = ((maxWidth - 24.dp) / 4).coerceAtLeast(0.dp)
+        val slotWidth = with(density) {
+            // Round down in physical pixels so four chips never wrap due to rounding.
+            ((maxWidth.roundToPx() - 3 * 8.dp.roundToPx()) / 4)
+                .coerceAtLeast(0).toDp()
+        }
         // Measure with the current locale, typography and accessibility font scale.
         fun requiredWidth(label: String) = with(density) {
             textMeasurer.measure(label, style = labelStyle).size.width.toDp() + 24.dp
