@@ -47,6 +47,7 @@ class SheetScanner(private val context: Context) {
         val matches=mutableListOf<MatOfDMatch>()
         val orb=ORB.create(4500);val matcher=BFMatcher.create(Core.NORM_HAMMING,false)
         try {
+            normalizeLight(photo)
             val referenceDesc=mat();val photoDesc=mat();val empty=mat()
             orb.detectAndCompute(template,empty,referenceKeys,referenceDesc)
             orb.detectAndCompute(photo,empty,photoKeys,photoDesc)
@@ -75,6 +76,7 @@ class SheetScanner(private val context: Context) {
             val transform=mat();Core.gemm(correction,initial,1.0,empty,0.0,transform)
             val aligned=mat();val binary=mat();val annotated=mat()
             Imgproc.warpPerspective(photo,aligned,transform,template.size(),Imgproc.INTER_LINEAR,Core.BORDER_CONSTANT,Scalar(255.0))
+            flattenPage(aligned, template)
             Imgproc.adaptiveThreshold(aligned,binary,255.0,Imgproc.ADAPTIVE_THRESH_GAUSSIAN_C,Imgproc.THRESH_BINARY_INV,41,12.0)
             Imgproc.cvtColor(aligned,annotated,Imgproc.COLOR_GRAY2RGB)
             fun fill(cx:Int,cy:Int,r:Int):Double {
@@ -181,7 +183,12 @@ class SheetScanner(private val context: Context) {
                                     centerY >= frameTop - centerTolerance &&
                                     centerY <= frameBottom + centerTolerance
 
-                        plausibleShape && belongsToField
+                        // Thickened dashes can survive opening in a shadow.
+                        // Keep larger dots even if they cross a frame edge.
+                        val frameFragment =
+                            (height <= 7 && min(abs(centerY - frameTop), abs(centerY - frameBottom)) <= 4) ||
+                            (width <= 7 && min(abs(centerX - frameLeft), abs(centerX - frameRight)) <= 4)
+                        plausibleShape && belongsToField && !frameFragment
                     }
 
                     if (candidates.size == 1) {
@@ -309,6 +316,96 @@ class SheetScanner(private val context: Context) {
             owned.forEach{it.release()};referenceKeys.release();photoKeys.release();matches.forEach{it.release()};orb.clear();matcher.clear()
         }
     }
+    // Estimate paper brightness at quarter resolution. Limit gain in deep shadows.
+    private fun normalizeLight(photo: Mat) {
+        val paper = Mat()
+        val background = Mat()
+        val kernel = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, Size(13.0, 13.0))
+        try {
+            Imgproc.resize(photo, paper, Size(), .25, .25, Imgproc.INTER_AREA)
+            Imgproc.morphologyEx(paper, paper, Imgproc.MORPH_CLOSE, kernel)
+            Imgproc.GaussianBlur(paper, paper, Size(15.0, 15.0), 0.0)
+            Imgproc.resize(paper, background, photo.size())
+            Core.max(background, Scalar(48.0), background)
+            Core.divide(photo, background, photo, 245.0)
+        } finally {
+            paper.release()
+            background.release()
+            kernel.release()
+        }
+    }
+
+    // Sample residual displacement after the four-corner homography. Search less
+    // than half the factor spacing to avoid locking onto the next row or column.
+    private fun flattenPage(image: Mat, template: Mat) {
+        val rows = 21
+        val cols = 15
+        val shifts = Array(rows) { arrayOfNulls<Point>(cols) }
+        for (i in 1 until rows - 1) for (j in 1 until cols - 1) {
+            val x = ((j + .5) * image.cols() / cols).toInt()
+            val y = ((i + .5) * image.rows() / rows).toInt()
+            val rect = Rect(x - 44, y - 44, 88, 88)
+            val patch = template.submat(rect)
+            val darkest = try { Core.minMaxLoc(patch).minVal } finally { patch.release() }
+            if (darkest > 200) continue
+            val (shift, score) = matchShift(image, template, rect, 24, 19)
+            if (score >= .48 && abs(shift.x) < 24 && abs(shift.y) < 19) {
+                shifts[i][j] = shift
+            }
+        }
+
+        // Pin edges to the registered template. Reject isolated matches and
+        // interpolate holes only where at least three neighbours agree.
+        val offsets = FloatArray(rows * cols * 2)
+        for (i in 1 until rows - 1) for (j in 1 until cols - 1) {
+            val nearby = mutableListOf<Point>()
+            for (r in i - 1..i + 1) for (c in j - 1..j + 1) {
+                shifts[r][c]?.let { nearby.add(it) }
+            }
+            if (nearby.size < 3) continue
+            val mx = nearby.map { it.x }.sorted()[nearby.size / 2]
+            val my = nearby.map { it.y }.sorted()[nearby.size / 2]
+            fun agrees(p: Point) = abs(p.x - mx) <= 6 && abs(p.y - my) <= 6
+            val good = nearby.filter(::agrees).toMutableList()
+            if (good.size < 3) continue
+            val center = shifts[i][j]
+            if (center != null && agrees(center)) repeat(4) { good.add(center) }
+            val index = 2 * (i * cols + j)
+            offsets[index] = (good.sumOf { it.x } / good.size).toFloat()
+            offsets[index + 1] = (good.sumOf { it.y } / good.size).toFloat()
+        }
+        if (offsets.all { abs(it) < 1 }) return
+
+        val grid = Mat(rows, cols, CvType.CV_32FC2)
+        val mapping = Mat()
+        val empty = Mat()
+        val candidate = Mat()
+        try {
+            grid.put(0, 0, offsets)
+            Imgproc.resize(grid, mapping, image.size())
+            // remap expects absolute source coordinates for every output pixel.
+            val line = FloatArray(2 * image.cols())
+            for (y in 0 until image.rows()) {
+                mapping.get(y, 0, line)
+                for (x in 0 until image.cols()) {
+                    line[2 * x] += x.toFloat()
+                    line[2 * x + 1] += y.toFloat()
+                }
+                mapping.put(y, 0, line)
+            }
+            Imgproc.remap(image, candidate, mapping, empty, Imgproc.INTER_LINEAR,
+                Core.BORDER_CONSTANT, Scalar(255.0))
+            if (Core.norm(candidate, template, Core.NORM_L1) < Core.norm(image, template, Core.NORM_L1)) {
+                candidate.copyTo(image)
+            }
+        } finally {
+            grid.release()
+            mapping.release()
+            empty.release()
+            candidate.release()
+        }
+    }
+
     private fun matchShift(image:Mat,reference:Mat,rect:Rect,sx:Int,sy:Int):Pair<Point,Double> {
         val region=Rect(rect.x-sx,rect.y-sy,rect.width+2*sx,rect.height+2*sy)
         require(region.x>=0 && region.y>=0 && region.x+region.width<=image.cols() && region.y+region.height<=image.rows()){tr(R.string.scan_search_area_is_outside_the_template)}
