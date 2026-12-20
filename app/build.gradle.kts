@@ -1,3 +1,6 @@
+import com.android.build.api.artifact.SingleArtifact
+import java.util.zip.ZipFile
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -17,6 +20,8 @@ val gitCommit = try {
 val shortCommit = gitCommit.takeIf { it.matches(Regex("[0-9a-f]{40}")) }
     ?.take(8) ?: "—"
 
+val releaseAbis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
+
 android {
     namespace = "de.jfd.straingauge"
     compileSdk = 35
@@ -24,10 +29,25 @@ android {
         applicationId = "de.jfd.straingauge"
         minSdk = 26
         targetSdk = 35
-        versionCode = 8
-        versionName = "1.4.0"
+        versionCode = 9
+        versionName = "1.4.1"
         buildConfigField("String", "GIT_COMMIT", "\"$shortCommit\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include(*releaseAbis.toTypedArray())
+            isUniversalApk = true
+        }
+    }
+    buildTypes {
+        getByName("release") {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+        }
     }
     buildFeatures {
         compose = true
@@ -60,4 +80,59 @@ dependencies {
     testImplementation("org.json:json:20240303")
     androidTestImplementation("androidx.test:runner:1.6.2")
     androidTestImplementation("androidx.test.ext:junit:1.2.1")
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("debug")) { variant ->
+        // Keep a single installable debug APK for Android Studio and connected tests.
+        variant.outputs.filter { it.filters.isNotEmpty() }.forEach { it.enabled.set(false) }
+    }
+    onVariants(selector().withBuildType("release")) { variant ->
+        val apkFolder = variant.artifacts.get(SingleArtifact.APK)
+        val loader = variant.artifacts.getBuiltArtifactsLoader()
+        val abis = releaseAbis.toSet()
+        val destination = layout.buildDirectory.dir("outputs/nothingbox")
+        val collect = tasks.register("collectReleaseApks") {
+            group = "build"
+            description = "Verify native libraries and collect the five NothingBox APKs."
+            inputs.dir(apkFolder)
+            inputs.property("abis", abis)
+            // Signed and unsigned builds may share this folder. Always refresh this set.
+            outputs.upToDateWhen { false }
+            doLast {
+                val built = checkNotNull(loader.load(apkFolder.get()))
+                val outputs = built.elements.associateBy { apk ->
+                    apk.filters.singleOrNull()?.identifier ?: "universal"
+                }
+                check(built.elements.size == abis.size + 1 && outputs.keys == abis + "universal") {
+                    "Expected one universal APK and one per ABI, found ${outputs.keys}"
+                }
+                val copies = outputs.map { (abi, apk) ->
+                    val file = File(apk.outputFile)
+                    val expected = if (abi == "universal") abis else setOf(abi)
+                    ZipFile(file).use { zip ->
+                        val native = zip.entries().asSequence().map { it.name }
+                            .filter { it.startsWith("lib/") && it.endsWith(".so") }.toSet()
+                        check(native.map { it.split('/')[1] }.toSet() == expected) {
+                            "Unexpected native architectures in ${file.name}"
+                        }
+                        for (arch in expected) {
+                            for (lib in listOf("libopencv_java4.so", "libc++_shared.so")) {
+                                check("lib/$arch/$lib" in native) { "Missing $arch/$lib in ${file.name}" }
+                            }
+                        }
+                    }
+                    val suffix = if (file.name.endsWith("-unsigned.apk")) "-unsigned" else ""
+                    file to "NothingBox-${apk.versionName}-$abi$suffix.apk"
+                }
+                val dir = destination.get().asFile
+                dir.mkdirs()
+                for ((file, name) in copies) {
+                    file.copyTo(dir.resolve(name), overwrite = true)
+                    logger.lifecycle("{}  {} bytes", name, file.length())
+                }
+            }
+        }
+        tasks.matching { it.name == "assembleRelease" }.configureEach { dependsOn(collect) }
+    }
 }
