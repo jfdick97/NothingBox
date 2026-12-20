@@ -23,8 +23,24 @@ jobs:
       - name: Simulate Android Studio Run on an ARM64 phone
         run: |
           bash gradlew :app:assembleDebug -Pandroid.injected.build.abi=arm64-v8a,armeabi-v7a
-          test -s app/build/outputs/apk/debug/app-debug.apk
-          unzip -Z1 app/build/outputs/apk/debug/app-debug.apk | grep -Fx 'lib/arm64-v8a/libopencv_java4.so'
+          python3 - <<'PY'
+          import json, pathlib, zipfile
+          # Studio can redirect device APKs to intermediates and choose an ABI suffix.
+          matches = []
+          for path in pathlib.Path("app/build").rglob("output-metadata.json"):
+              data = json.loads(path.read_text())
+              if data.get("variantName") != "debug" or data.get("artifactType", {}).get("type") != "APK":
+                  continue
+              print(path, data["elements"])
+              for element in data["elements"]:
+                  apk = path.parent / element["outputFile"]
+                  if apk.is_file() and any(f["value"] == "arm64-v8a" for f in element["filters"]):
+                      matches.append(apk)
+          assert matches, "Missing device-specific ARM64 output"
+          for apk in matches:
+              with zipfile.ZipFile(apk) as archive:
+                  assert "lib/arm64-v8a/libopencv_java4.so" in archive.namelist()
+          PY
   release-apks:
     runs-on: ubuntu-latest
     timeout-minutes: 30

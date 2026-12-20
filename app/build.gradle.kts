@@ -38,10 +38,10 @@ android {
     }
     splits {
         abi {
-            isEnable = !deviceBuild
+            isEnable = true
             reset()
             include(*releaseAbis.toTypedArray())
-            isUniversalApk = !deviceBuild
+            isUniversalApk = true
         }
     }
     buildTypes {
@@ -86,7 +86,9 @@ dependencies {
 
 androidComponents {
     onVariants(selector().withBuildType("debug")) { variant ->
-        // Keep a single installable debug APK for Android Studio and connected tests.
+        // Never disable the output AGP selected for a connected device.
+        if (deviceBuild) return@onVariants
+        // Ordinary debug builds only need the universal APK.
         variant.outputs.filter { it.filters.isNotEmpty() }.forEach { it.enabled.set(false) }
     }
     onVariants(selector().withBuildType("release")) { variant ->
