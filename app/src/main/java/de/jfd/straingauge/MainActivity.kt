@@ -850,11 +850,15 @@ fun ValuePlot(
         allSmoothed.filter { it.epochDay >= start.toEpochDay() - 2.0 && it.epochDay <= end.toEpochDay() + 2.0 }
     }
     val locale = AppStrings.locale
-    val ticks = remember(start, end, navigation.showWeeks, locale) {
+    val ticks = remember(start, end, navigation.showWeeks, navigation.canScroll, locale) {
         val from = start.minusDays(1)
         val to = end.plusDays(1)
         val dates = if (navigation.showWeeks) weekStarts(from, to) else monthStarts(from, to)
-        dates.map { it.toEpochDay().toDouble() to axisLabel(it, navigation.showWeeks, locale) }
+        // A very short archive may contain no Monday at all.
+        val labels = if (!navigation.canScroll && dates.none { it in start..end }) {
+            listOf(start, end).distinct()
+        } else dates
+        labels.map { it.toEpochDay().toDouble() to axisLabel(it, navigation.showWeeks, locale) }
     }
     var plotWidth by remember { mutableIntStateOf(1) }
     val span = max(1L, end.toEpochDay() - start.toEpochDay()).toFloat()

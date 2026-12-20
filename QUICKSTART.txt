@@ -1,6 +1,6 @@
-NOTHINGBOX – VERSION 1.4.1 (RC1)
+NOTHINGBOX – VERSION 1.4.2 (RC1)
 
-Für signierte APKs und Updates zuerst RELEASE-1.4.1.md lesen.
+Für signierte APKs und Updates zuerst RELEASE-1.4.2.md lesen.
 Die folgenden Schritte sind für die Entwicklung mit einer Debug-Installation.
 Vor einem Update eine vollständige ZIP-Sicherung exportieren.
 
@@ -13,8 +13,8 @@ Vor einem Update eine vollständige ZIP-Sicherung exportieren.
    Werte und Zusatznamen prüfen und dann speichern.
 7. Sprache: Sprachsymbol zwischen Scans und Menü im Dashboard öffnen;
    Deutsch, Englisch oder Systemsprache wählen.
-8. Wähle 1, 2 oder 3 Monate oder alle Daten. Wische im Diagramm nach
-   rechts, um ältere Werte zu sehen. Die gestrichelte Linie zeigt
+8. Wähle 1, 2 oder 3 Monate oder „Alles“ (bei längeren Archiven „1 Jahr“).
+   Wische im Diagramm nach rechts, um ältere Werte zu sehen. Die gestrichelte Linie zeigt
    den gewichteten 14-Tage-Mittelwert.
 9. Stress-Statistik unter den Diagrammen einblenden. Der Stressindex
    braucht alle vier Tageswerte; der Zeitraum folgt der Diagrammauswahl.

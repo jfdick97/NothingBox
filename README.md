@@ -1,12 +1,12 @@
-# NothingBox – Android-App 1.4.1 (RC1)
+# NothingBox – Android-App 1.4.2 (RC1)
 
 Lokale Android-App zum Fotografieren und Auswerten des **MyNothingBoxStrainGauge OnePagers, linke Hälfte**. Dashboard beim Start; **+ unten rechts** öffnet die Kamera. Keine Freitext- oder Datumserkennung, kein Server, keine Internetberechtigung.
 
-**Vorhandene Installation aktualisieren:** zuerst [die Update-Hinweise für 1.4.1](RELEASE-1.4.1.md) lesen und eine ZIP-Sicherung exportieren. Ein Update benötigt dieselbe Application-ID und denselben Signierschlüssel; die App auf dem Telefon installiert lassen.
+**Vorhandene Installation aktualisieren:** zuerst [die Update-Hinweise für 1.4.2](RELEASE-1.4.2.md) lesen und eine ZIP-Sicherung exportieren. Ein Update benötigt dieselbe Application-ID und denselben Signierschlüssel; die App auf dem Telefon installiert lassen.
 
-## Stand 1.4.1 (RC1)
+## Stand 1.4.2 (RC1)
 
-[APK-Auswahl, Signierung und Gerätetests für 1.4.1](RELEASE-1.4.1.md) · [Neu in 1.4.0](RELEASE-1.4.0.md)
+[APK-Auswahl, Signierung und Gerätetests für 1.4.2](RELEASE-1.4.2.md) · [Neu in 1.4.0](RELEASE-1.4.0.md)
 
 Für die meisten aktuellen Smartphones eignet sich **arm64-v8a**. Alternativ stehen **armeabi-v7a**, **x86**, **x86_64** und **universal** zur Wahl. Installiere genau eine passende APK. Alle Release-APKs verwenden R8 und Ressourcenbereinigung.
 
@@ -14,9 +14,9 @@ Für die meisten aktuellen Smartphones eignet sich **arm64-v8a**. Alternativ ste
 - Einblendbare Stress-Statistik mit kombiniertem Stressindex, Mittelwert, Standardabweichung und Verlauf.
 - Wochenstatistik, Trendhinweise, synchronisierte Zeitraumauswahl und Erinnerungen an eine noch leere Vorwoche.
 - Helles und dunkles Design folgen dem System-Theme.
-- Das Menü zeigt Version **1.4.1**, Revision **9** und die ersten acht Zeichen des beim Build ausgecheckten Commits. Ohne Git-Metadaten erscheint ein Strich.
+- Das Menü zeigt Version **1.4.2**, Revision **10** und die ersten acht Zeichen des beim Build ausgecheckten Commits. Ohne Git-Metadaten erscheint ein Strich.
 
-Diese Übersicht beschreibt den Funktionsumfang von 1.4.1, keine abgeschlossene Gerätefreigabe. Der [Prüfstatus](PRUEFSTATUS.md) trennt CI-Nachweise von offenen Gerätetests.
+Diese Übersicht beschreibt den Funktionsumfang von 1.4.2, keine abgeschlossene Gerätefreigabe. Der [Prüfstatus](PRUEFSTATUS.md) trennt CI-Nachweise von offenen Gerätetests.
 
 | Anleitung | Inhalt |
 |---|---|
@@ -61,8 +61,8 @@ Die automatische Punktmessung speichert Double-Werte mit zwei berechneten Nachko
 ## Dashboard und gespeicherte Daten
 
 - Vier zeitlich ausgerichtete Diagramme mit gleicher Skala 0–10.
-- Wähle 1 Monat (30 Tage), 2 Monate (60 Tage), 3 Monate (90 Tage) oder alle Daten. Wische nach rechts, um frühere Werte zu sehen. Alle Diagramme und die Auswertung des Zeitraums verschieben sich gemeinsam. Die separate Wochenstatistik behält ihre Auswahl.
-- In der Monats- und Zweimonatsansicht markieren Linien jeden Montag. Bei „Alles“ erscheinen sie bis zu 60 Tagen. Bei längeren Zeiträumen entfallen auch die einzelnen Tagespunkte.
+- Wähle 1 Monat (30 Tage), 2 Monate (60 Tage), 3 Monate (90 Tage) oder „Alles“. Bei mehr als 365 Kalendertagen wird aus „Alles“ die Ansicht „1 Jahr“. Wische nach rechts, um frühere Werte zu sehen. Alle Diagramme und die Auswertung des Zeitraums verschieben sich gemeinsam. Die separate Wochenstatistik behält ihre Auswahl.
+- Bis einschließlich 60 Tage trägt jede Montagslinie das Datum, etwa „28.12.“. Ab 61 Tagen markieren Linien den Monatsersten mit Monat und Jahr, etwa „Jan 27“. Einzelne Tagespunkte werden dann ausgeblendet.
 - Die gestrichelte Linie zeigt den binomial gewichteten Mittelwert über 14 Kalendertage. Das Band reicht eine gewichtete Standardabweichung in beide Richtungen. An den Datenrändern genügen weniger Werte. Lücken innerhalb der Daten bleiben offen. [Details zur Berechnung](SMOOTHING.md)
 - Mittelwerte und letzter Messwert je Größe.
 - Separate Wochenmittelwerte mit Auswahl der Kalenderwoche, Anzahl erfasster Werte und Standardabweichung; diese wird ab zwei vorhandenen Werten berechnet.
@@ -196,7 +196,7 @@ Unter Linux/macOS: `bash gradlew :app:connectedDebugAndroidTest`. Berichte liege
 
 ## Erste Prüfung auf deinem Smartphone
 
-Dies ist ein kurzer Funktionstest. Für 1.4.1 anschließend die [Prüfschritte zum Update](RELEASE-1.4.1.md) durchführen.
+Dies ist ein kurzer Funktionstest. Für 1.4.2 anschließend die [Prüfschritte zum Update](RELEASE-1.4.2.md) durchführen.
 
 1. Menü → künstliches Testblatt öffnen; abbrechen: keine Datenänderung.
 2. Dein Foto über **+ → Vorhandenes Foto öffnen** auswählen und die Prüfansicht mit `ERKENNUNG_BEISPIEL.jpg` vergleichen.
