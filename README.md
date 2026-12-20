@@ -208,4 +208,4 @@ Dies ist ein kurzer Funktionstest. Für 1.4.2 anschließend die [Prüfschritte z
 
 ## Werkzeugversionen
 
-Kotlin 2.2.10, AGP 9.5.3, Gradle 9.6.0, Compose BOM 2024.12.01, Room 2.8.4, CameraX 1.4.1, OpenCV 4.12.0, AppCompat 1.7.1. Maßgeblich sind die eingecheckten Gradle-Dateien; für den Einstieg keine zusätzlichen Versions-Upgrades durchführen. Die OpenCV-Android-Bibliothek wird vorgefertigt eingebunden; kein eigenes NDK-Projekt ist erforderlich.
+AGP 9.5.3 mit integriertem Kotlin 2.2.10, KSP 2.3.16, Gradle 9.6.0, Compose BOM 2024.12.01, Room 2.8.4, CameraX 1.4.1, OpenCV 4.12.0, AppCompat 1.7.1. Maßgeblich sind die eingecheckten Gradle-Dateien; für den Einstieg keine zusätzlichen Versions-Upgrades durchführen. Die OpenCV-Android-Bibliothek wird vorgefertigt eingebunden; kein eigenes NDK-Projekt ist erforderlich.
