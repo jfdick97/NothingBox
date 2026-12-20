@@ -148,9 +148,9 @@
     <string name="trend_tension_is_easing" formatted="false">"Anspannung nimmt ab"</string>
     <string name="trend_tension_is_increasing" formatted="false">"Anspannung nimmt zu"</string>
     <string name="trend_the_available_metrics_currently_show_no_pronounced_trend" formatted="false">"Bei den auswertbaren Messgrößen zeigt sich nach den festgelegten Regeln aktuell kein ausgeprägter Trend."</string>
-    <string name="trend_there_is_not_enough_data_for_a_trend" formatted="false">"Für einen Trend braucht jede Messgröße mindestens vier Tageswerte pro 7-Tage-Zeitraum. Die letzten 14 Tage schließen heute ein."</string>
+    <string name="trend_there_is_not_enough_data_for_a_trend" formatted="false">"Für einen Trend braucht jede Messgröße mindestens vier Tageswerte pro 7-Tage-Zeitraum. Die letzten 21 Tage schließen heute ein."</string>
     <string name="trend_things_moving_in_a_helpful_direction" formatted="false">"Das entwickelt sich günstig"</string>
-    <string name="trend_rolling_periods" formatted="false">"Die letzten 14 Tage schließen heute ein. Wir vergleichen die Mittelwerte der ersten und der letzten 7 Tage."</string>
+    <string name="trend_rolling_periods" formatted="false">"Wir vergleichen drei 7-Tage-Mittelwerte der letzten 21 Tage einschließlich heute. Für einen Trend müssen die Werte zweimal in Folge um mindestens 0,25 Punkte steigen oder fallen und sich insgesamt um mindestens einen Punkt verändern."</string>
     <string name="trend_time_to_take_good_care_of_yourself" formatted="false">"Zeit, gut auf dich zu achten"</string>
     <string name="trend_two_areas_could_use_a_little_attention_take" formatted="false">"Zwei Bereiche verdienen gerade etwas Aufmerksamkeit. Schau in Ruhe, was zusammenhängen könnte und wo eine kleine Entlastung möglich wäre. Ein überschaubarer Schritt genügt für den Anfang."</string>
     <string name="trend_two_developments_to_keep_an_eye_on" formatted="false">"Zwei Entwicklungen im Blick"</string>

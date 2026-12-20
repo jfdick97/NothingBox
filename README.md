@@ -67,7 +67,7 @@ Die automatische Punktmessung speichert Double-Werte mit zwei berechneten Nachko
 - Mittelwerte und letzter Messwert je Größe.
 - Separate Wochenmittelwerte mit Auswahl der Kalenderwoche, Anzahl erfasster Werte und Standardabweichung; diese wird ab zwei vorhandenen Werten berechnet.
 - Einblendbare Stress-Statistik unter den Diagrammen; dieselbe Zeitraumauswahl gilt für Diagramme, Stress-Statistik und Belastungsfaktoren.
-- Die Trendkarte vergleicht die letzten 7 Tage einschließlich heute mit den 7 Tagen davor. Pro Messgröße müssen in beiden Zeiträumen jeweils mindestens vier Tageswerte vorliegen. Ab einem Unterschied von einem Punkt erscheint ein Trendhinweis. Die Auswahl der Kalenderwoche und der Diagrammzeitraum haben darauf keinen Einfluss.
+- Die Trendkarte vergleicht drei aufeinanderfolgende 7-Tage-Mittelwerte der letzten 21 Tage einschließlich heute. Pro Messgröße müssen in jedem Abschnitt mindestens vier Tageswerte vorliegen. Für einen Trend müssen beide Änderungen in dieselbe Richtung gehen und jeweils mindestens 0,25 Punkte betragen. Der erste und der letzte Mittelwert müssen sich um mindestens einen Punkt unterscheiden. Die Auswahl der Kalenderwoche und der Diagrammzeitraum haben darauf keinen Einfluss.
 - Häufigkeit der festen und benannten Zusatzfaktoren im gewählten Zeitraum.
 - Tageskarten öffnen die Bearbeitung. Zusatznamen in dieser Ansicht gelten für den bearbeiteten Tag. Tage können gelöscht werden.
 - **Scans** zeigt Original, entzerrtes Foto und Erkennungshinweise. Scan-Fotos können separat gelöscht werden; Tageswerte bleiben dann ohne Bildverweis erhalten.

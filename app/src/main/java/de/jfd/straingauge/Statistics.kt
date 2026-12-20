@@ -3,7 +3,8 @@ package de.jfd.straingauge
 import java.time.LocalDate
 
 private const val MIN_DAYS_PER_WEEK = 4
-private const val MIN_CHANGE = 1.0
+private const val MIN_WEEKLY_CHANGE = 0.25
+private const val MIN_TOTAL_CHANGE = 1.0
 private const val EPSILON = 0.000000001
 
 fun recordedVariance(values: List<Double>): Double? {
@@ -30,12 +31,18 @@ data class TrendAssessment(
     val improvements: List<MetricTrend>
 )
 
-/** Compare days -13 through -7 with days -6 through today, inclusive. */
+private fun followsDirection(means: List<Double>, direction: Double): Boolean =
+    direction * (means.last() - means.first()) >= MIN_TOTAL_CHANGE - EPSILON &&
+        means.zipWithNext().all { (before, after) ->
+            direction * (after - before) >= MIN_WEEKLY_CHANGE - EPSILON
+        }
+
+/** Three consecutive seven-day periods, oldest first, ending today. */
 fun assessTrends(
     days: List<DayEntry>,
     today: LocalDate = LocalDate.now()
 ): TrendAssessment {
-    val periodStarts = listOf(today.minusDays(13), today.minusDays(6))
+    val periodStarts = listOf(today.minusDays(20), today.minusDays(13), today.minusDays(6))
     val daysByDate = days.associateBy { it.date }
 
     val warnings = mutableListOf<MetricTrend>()
@@ -73,10 +80,9 @@ fun assessTrends(
         val unfavorableDirection =
             if (metric < 2) 1.0 else -1.0
 
-        val change = (means[1] - means[0]) * unfavorableDirection
         when {
-            change >= MIN_CHANGE - EPSILON -> warnings += MetricTrend(metric, means)
-            change <= -MIN_CHANGE + EPSILON -> improvements += MetricTrend(metric, means)
+            followsDirection(means, unfavorableDirection) -> warnings += MetricTrend(metric, means)
+            followsDirection(means, -unfavorableDirection) -> improvements += MetricTrend(metric, means)
         }
     }
 
