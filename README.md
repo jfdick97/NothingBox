@@ -29,7 +29,7 @@ Diese Übersicht beschreibt den Funktionsumfang von 1.4.2, keine abgeschlossene 
 ## Start mit Android Studio
 
 1. Repository klonen oder Quellcodearchiv vollständig entpacken.
-2. Android Studio → Open → Projektordner mit `settings.gradle.kts` öffnen (bei einem Clone üblicherweise `NothingBox`).
+2. Android Studio Narwhal 3 Feature Drop (2025.1.3) oder neuer mit Unterstützung für AGP 8.13 → Open → Projektordner mit `settings.gradle.kts` öffnen (bei einem Clone üblicherweise `NothingBox`).
 3. Gradle-Sync abwarten. Der erste Build auf dem Rechner benötigt Internet zum Herunterladen der Bibliotheken; die fertige App arbeitet offline.
 4. Bei Bedarf SDK Platform **35** und Build Tools **35.0.0** im SDK Manager installieren. Gradle-JVM: **JDK 17 oder 21**. Versionen von AGP/Kotlin zum Einstieg unverändert lassen.
 5. Smartphone mit aktiviertem USB-Debugging per Datenkabel verbinden, Debugging-Anfrage bestätigen, als Gerät auswählen und **Run → app** drücken.
@@ -208,4 +208,4 @@ Dies ist ein kurzer Funktionstest. Für 1.4.2 anschließend die [Prüfschritte z
 
 ## Werkzeugversionen
 
-Kotlin 2.0.21, AGP 8.9.2, Gradle 8.11.1, Compose BOM 2024.12.01, Room 2.6.1, CameraX 1.4.1, OpenCV 4.12.0, AppCompat 1.7.1. Maßgeblich sind die eingecheckten Gradle-Dateien; für den Einstieg keine zusätzlichen Versions-Upgrades durchführen. Die OpenCV-Android-Bibliothek wird vorgefertigt eingebunden; kein eigenes NDK-Projekt ist erforderlich.
+Kotlin 2.3.21, AGP 8.13.2, Gradle 8.13, Compose BOM 2024.12.01, Room 2.6.1, CameraX 1.4.1, OpenCV 4.12.0, AppCompat 1.7.1. Maßgeblich sind die eingecheckten Gradle-Dateien; für den Einstieg keine zusätzlichen Versions-Upgrades durchführen. Die OpenCV-Android-Bibliothek wird vorgefertigt eingebunden; kein eigenes NDK-Projekt ist erforderlich.
