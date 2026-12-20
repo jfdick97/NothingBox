@@ -10,7 +10,7 @@ internal object DefaultStrings {
         R.string.action_ok to "OK",
         R.string.action_save to "Speichern",
         R.string.app_name to "NothingBox",
-        R.string.app_version_description to "Version %1\$s · Dein persönliches Belastungs-Dashboard",
+        R.string.app_version_description to "Version %1\$s · Rev. %2\$d · Commit %3\$s\nDein persönliches Belastungs-Dashboard",
         R.string.backup_a_photo_is_missing_or_its_checksum_does to "Foto fehlt oder Prüfsumme stimmt nicht.",
         R.string.backup_backup_exceeds_the_supported_size_250_mb_in to "Sicherung überschreitet die unterstützte Größe (250 MB insgesamt, 25 MB je Foto).",
         R.string.backup_backup_is_too_large_maximum_250_mb_in to "Sicherung zu groß (max. 250 MB, 25 MB je Foto).",
