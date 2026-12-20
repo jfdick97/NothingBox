@@ -1,6 +1,7 @@
-NOTHINGBOX – VERSION 1.4.0
+NOTHINGBOX – VERSION 1.4.1 (RC1)
 
-Bei bereits installierter Version zuerst UPDATE-1.4.md lesen.
+Für signierte APKs und Updates zuerst RELEASE-1.4.1.md lesen.
+Die folgenden Schritte sind für die Entwicklung mit einer Debug-Installation.
 Vor einem Update eine vollständige ZIP-Sicherung exportieren.
 
 1. Repository klonen oder Quellcodearchiv vollständig entpacken.

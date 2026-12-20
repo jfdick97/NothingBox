@@ -1,25 +1,27 @@
-# NothingBox – Android-App 1.4.0
+# NothingBox – Android-App 1.4.1 (RC1)
 
 Lokale Android-App zum Fotografieren und Auswerten des **MyNothingBoxStrainGauge OnePagers, linke Hälfte**. Dashboard beim Start; **+ unten rechts** öffnet die Kamera. Keine Freitext- oder Datumserkennung, kein Server, keine Internetberechtigung.
 
-**Vorhandene Installation aktualisieren:** zuerst [UPDATE-1.4.md](UPDATE-1.4.md) lesen und eine ZIP-Sicherung exportieren. Ein Update benötigt dieselbe Application-ID und denselben Signierschlüssel; die App auf dem Telefon installiert lassen.
+**Vorhandene Installation aktualisieren:** zuerst [die Update-Hinweise für 1.4.1](RELEASE-1.4.1.md) lesen und eine ZIP-Sicherung exportieren. Ein Update benötigt dieselbe Application-ID und denselben Signierschlüssel; die App auf dem Telefon installiert lassen.
 
-## Stand 1.4.0
+## Stand 1.4.1 (RC1)
 
-[Neu in 1.4.0](RELEASE-1.4.0.md) · [Update und Gerätetests](UPDATE-1.4.md)
+[APK-Auswahl, Signierung und Gerätetests für 1.4.1](RELEASE-1.4.1.md) · [Neu in 1.4.0](RELEASE-1.4.0.md)
+
+Für die meisten aktuellen Smartphones eignet sich **arm64-v8a**. Alternativ stehen **armeabi-v7a**, **x86**, **x86_64** und **universal** zur Wahl. Installiere genau eine passende APK. Alle Release-APKs verwenden R8 und Ressourcenbereinigung.
 
 - Deutsch, Englisch oder Systemsprache über das **Sprachsymbol zwischen Scans und Menü** im Dashboard. Die Auswahl wird gespeichert; Android 13+ bietet zusätzlich die App-Sprache in den Systemeinstellungen.
 - Einblendbare Stress-Statistik mit kombiniertem Stressindex, Mittelwert, Standardabweichung und Verlauf.
 - Wochenstatistik, Trendhinweise, synchronisierte Zeitraumauswahl und Erinnerungen an eine noch leere Vorwoche.
 - Helles und dunkles Design folgen dem System-Theme.
-- Das Menü zeigt Version **1.4.0**, Revision **8** und die ersten acht Zeichen des beim Build ausgecheckten Commits. Ohne Git-Metadaten erscheint ein Strich.
+- Das Menü zeigt Version **1.4.1**, Revision **9** und die ersten acht Zeichen des beim Build ausgecheckten Commits. Ohne Git-Metadaten erscheint ein Strich.
 
-Diese Übersicht beschreibt den Funktionsumfang von 1.4.0, keine abgeschlossene Gerätefreigabe. Der [Prüfstatus](PRUEFSTATUS.md) trennt CI-Nachweise von offenen Gerätetests.
+Diese Übersicht beschreibt den Funktionsumfang von 1.4.1, keine abgeschlossene Gerätefreigabe. Der [Prüfstatus](PRUEFSTATUS.md) trennt CI-Nachweise von offenen Gerätetests.
 
 | Anleitung | Inhalt |
 |---|---|
 | [QUICKSTART.txt](QUICKSTART.txt) | Projekt öffnen und erste Auswertung |
-| [UPDATE-1.4.md](UPDATE-1.4.md) | Bestehende Installation sicher aktualisieren |
+| [UPDATE-1.4.md](UPDATE-1.4.md) | Update von 1.3.0 auf 1.4.0 |
 | [LOCALIZATION.md](LOCALIZATION.md) | Sprachwahl, Ressourcen und Übersetzungspflege (Englisch) |
 | [GERAETEVALIDIERUNG-1.3.md](GERAETEVALIDIERUNG-1.3.md) | Basisprüfungen aus 1.3 für Emulator und Telefon |
 | [PRUEFSTATUS.md](PRUEFSTATUS.md) | Belegte Prüfungen und verbleibende Lücken |
@@ -169,7 +171,7 @@ python3 tools/check_localization.py
 bash gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug
 ```
 
-Die APK entsteht unter `app/build/outputs/apk/debug/app-debug.apk`. Bei eigener dauerhafter Verteilung einen eigenen Release-Signierschlüssel aufbewahren. Das Projektarchiv enthält Quellcode, keine vorgefertigte APK mit einem fremden Signierschlüssel.
+Die APK entsteht unter `app/build/outputs/apk/debug/`. Bei eigener dauerhafter Verteilung einen eigenen Release-Signierschlüssel aufbewahren. Das Projektarchiv enthält Quellcode, keine vorgefertigte APK mit einem fremden Signierschlüssel.
 
 Host-Tests:
 
@@ -194,7 +196,7 @@ Unter Linux/macOS: `bash gradlew :app:connectedDebugAndroidTest`. Berichte liege
 
 ## Erste Prüfung auf deinem Smartphone
 
-Dies ist ein kurzer Funktionstest. Für 1.4.0 anschließend die [Prüfschritte zum Update](UPDATE-1.4.md) durchführen.
+Dies ist ein kurzer Funktionstest. Für 1.4.1 anschließend die [Prüfschritte zum Update](RELEASE-1.4.1.md) durchführen.
 
 1. Menü → künstliches Testblatt öffnen; abbrechen: keine Datenänderung.
 2. Dein Foto über **+ → Vorhandenes Foto öffnen** auswählen und die Prüfansicht mit `ERKENNUNG_BEISPIEL.jpg` vergleichen.

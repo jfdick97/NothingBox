@@ -37,3 +37,23 @@ jobs:
           for abi in arm64-v8a armeabi-v7a x86 x86_64 universal; do
             test -s app/build/outputs/nothingbox/NothingBox-*-"$abi"-unsigned.apk
           done
+      - name: Check signed packaging with a disposable CI key
+        shell: bash
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/nothingbox-test.p12"
+          trap 'rm -f "$key"' EXIT
+          password="$(openssl rand -hex 16)"
+          keytool -genkeypair -keystore "$key" -storetype PKCS12 -alias ci \
+            -keyalg RSA -keysize 2048 -validity 2 -dname "CN=NothingBox CI" \
+            -storepass "$password" -keypass "$password"
+          bash gradlew :app:assembleRelease \
+            -Pandroid.injected.signing.store.file="$key" \
+            -Pandroid.injected.signing.store.password="$password" \
+            -Pandroid.injected.signing.key.alias=ci \
+            -Pandroid.injected.signing.key.password="$password" \
+            -Pandroid.injected.signing.store.type=PKCS12
+          signer="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          for abi in arm64-v8a armeabi-v7a x86 x86_64 universal; do
+            "$signer" verify app/build/outputs/nothingbox/NothingBox-*-"$abi".apk
+          done

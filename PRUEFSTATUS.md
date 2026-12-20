@@ -1,11 +1,17 @@
-# Prüfstatus — NothingBox 1.4.0
+# Prüfstatus — NothingBox 1.4.1 (RC1)
+
+Der [Workflow](.github/workflows/android.yml) prüft zusätzlich zum Debug-Build die fünf optimierten Release-APKs. Die Aufgabe `collectReleaseApks` prüft pro APK die enthaltenen Architekturen sowie OpenCV und die C++-Laufzeit. Die CI kontrolliert auch, dass R8 eine Zuordnungstabelle erzeugt hat.
+
+Die [Geräteprüfung für 1.4.1](RELEASE-1.4.1.md) mit dem bisherigen Signierschlüssel steht aus. Der erfolgreiche Smartphone-Test von 1.4.0 deckt die neue R8-Konfiguration noch nicht ab.
+
+## Archiv — NothingBox 1.4.0
 
 Der Release-Kandidat verwendet `versionName = "1.4.0"` und `versionCode = 8`.
 Die [Android-Checks](.github/workflows/android.yml) prüfen die Sprachressourcen, bauen App und Test-APK und führen JVM-Tests sowie Lint aus. Das Ergebnis gilt jeweils für den geprüften Commit.
 
 [PR #7](https://github.com/jfdick97/NothingBox/pull/7) dokumentiert 14 Scanner-Testfälle auf dem Entwicklungsrechner. Der Praxistest an gebundenen Buchseiten bleibt offen.
 
-Für 1.4.0 sind die [Geräteprüfungen einschließlich des Updates von 1.3.0](UPDATE-1.4.md) und die Ausführung der Instrumentationstests noch offen. Die folgenden Nachweise betreffen frühere Versionen.
+Für 1.4.0 wurde ein erfolgreicher Smartphone-Test gemeldet. Einzelprotokolle für die [Geräteprüfungen einschließlich des Updates von 1.3.0](UPDATE-1.4.md) und die Ausführung der Instrumentationstests liegen hier nicht vor. Die folgenden Nachweise betreffen frühere Versionen.
 
 ## Archiv — NothingBox 1.3.0
 
