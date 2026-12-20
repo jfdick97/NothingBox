@@ -20,6 +20,8 @@ val gitCommit = try {
 val shortCommit = gitCommit.takeIf { it.matches(Regex("[0-9a-f]{40}")) }
     ?.take(8) ?: "—"
 
+// Run/Debug passes the device ABIs. AGP then selects one matching output itself.
+val deviceBuild = !providers.gradleProperty("android.injected.build.abi").orNull.isNullOrBlank()
 val releaseAbis = listOf("arm64-v8a", "armeabi-v7a", "x86", "x86_64")
 
 android {
@@ -36,10 +38,10 @@ android {
     }
     splits {
         abi {
-            isEnable = true
+            isEnable = !deviceBuild
             reset()
             include(*releaseAbis.toTypedArray())
-            isUniversalApk = true
+            isUniversalApk = !deviceBuild
         }
     }
     buildTypes {
@@ -88,6 +90,8 @@ androidComponents {
         variant.outputs.filter { it.filters.isNotEmpty() }.forEach { it.enabled.set(false) }
     }
     onVariants(selector().withBuildType("release")) { variant ->
+        // A device-targeted Run is not a five-APK distribution build.
+        if (deviceBuild) return@onVariants
         val apkFolder = variant.artifacts.get(SingleArtifact.APK)
         val loader = variant.artifacts.getBuiltArtifactsLoader()
         val abis = releaseAbis.toSet()

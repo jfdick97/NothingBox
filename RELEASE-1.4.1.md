@@ -34,6 +34,16 @@ Bei verbundenem Testgerät zeigt `adb shell getprop ro.product.cpu.abilist` die 
 4. Variante **release** wählen und den Build starten. Die Aufgabe `collectReleaseApks` prüft die Bibliotheken, protokolliert die Dateigrößen in Bytes und kopiert die APKs nach `app/build/outputs/nothingbox/`. Der Assistent kann zusätzlich die ursprünglichen APKs im gewählten Zielordner ablegen.
 5. Nur die fünf frisch signierten Dateien verwenden. Die zum Build gehörige Datei `app/build/outputs/mapping/release/mapping.txt` zusammen mit Commit und APKs privat archivieren. Sie wird zur Auflösung von R8-Stacktraces benötigt.
 
+## Installation über eine bestehende Version
+
+Bei einer bisherigen Release-Installation die mit demselben Schlüssel signierte APK auf dem Telefon öffnen und **Aktualisieren** wählen. Alternativ im Projektordner bei verbundenem Gerät mit USB-Debugging und ADB im Suchpfad ausführen:
+
+```powershell
+adb install -r ".\app\build\outputs\nothingbox\NothingBox-1.4.1-arm64-v8a.apk"
+```
+
+Der grüne Run-Pfeil verwendet üblicherweise die Debug-Variante. Für eine bisherige Debug-Installation mit demselben Debug-Schlüssel ist das der passende Weg. Bei einem Signaturkonflikt die Aufforderung zur Deinstallation abbrechen und die ursprüngliche Signatur prüfen.
+
 ## Build ohne Signierschlüssel
 
 Unter Windows im Projektordner `.\gradlew.bat :app:assembleRelease` ausführen, unter Linux oder macOS `bash gradlew :app:assembleRelease`. Ohne Signierkonfiguration tragen die Dateien den Zusatz `-unsigned`. Sie dienen nur der Build-Prüfung. Ein normaler Debug-Build bleibt ohne R8 und erzeugt eine einzelne APK.

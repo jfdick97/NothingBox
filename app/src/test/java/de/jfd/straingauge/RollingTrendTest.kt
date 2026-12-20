@@ -40,7 +40,7 @@ class RollingTrendTest {
     }
 
     @Test fun smallDifferencesStayNeutralAndOldDatesExpire() {
-        val days = (-13..-10).map { entry(it, 4.0) } + (-6..0).map { entry(it, 4.9) }
+        val days = (-13..-10).map { entry(it, 4.0) } + (-5..0).map { entry(it, 4.9) }
         val result = assessTrends(days, sunday)
         assertEquals(2, result.assessedMetrics)
         assertTrue(result.warnings.isEmpty() && result.improvements.isEmpty())

@@ -20,6 +20,11 @@ jobs:
         run: python3 tools/check_localization.py
       - name: Build, unit tests, and lint
         run: bash gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug --stacktrace
+      - name: Simulate Android Studio Run on an ARM64 phone
+        run: |
+          bash gradlew :app:assembleDebug -Pandroid.injected.build.abi=arm64-v8a,armeabi-v7a
+          test -s app/build/outputs/apk/debug/app-debug.apk
+          unzip -Z1 app/build/outputs/apk/debug/app-debug.apk | grep -Fx 'lib/arm64-v8a/libopencv_java4.so'
   release-apks:
     runs-on: ubuntu-latest
     timeout-minutes: 30
