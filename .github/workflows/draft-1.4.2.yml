@@ -1,0 +1,31 @@
+name: Prepare NothingBox 1.4.2 draft
+on:
+  push:
+    branches: [automation/nothingbox-1.4.2-draft]
+    paths: ['.github/workflows/draft-1.4.2.yml']
+permissions:
+  contents: write
+jobs:
+  draft:
+    if: github.repository == 'jfdick97/NothingBox'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Create unpublished 1.4.2 draft and verify its target
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="repos/jfdick97/NothingBox"
+          target="f613e2682c0e965af9b8d443e7a5d0d83c4719f9"
+          test "$(gh api "$repo/commits/master" --jq .sha)" = "$target"
+          gh api "$repo/releases?per_page=100" --paginate --slurp > existing.json
+          jq -e 'add | map(select(.tag_name == "1.4.2" or .tag_name == "v1.4.2")) | length == 0' existing.json
+          gh api --method POST "$repo/releases" --input - > draft.json <<'PAYLOAD'
+          {"tag_name":"1.4.2","target_commitish":"f613e2682c0e965af9b8d443e7a5d0d83c4719f9","name":"NothingBox 1.4.2 – Flüssige Diagramme und kleinere APKs","body":"## Was ist neu?\n\n- **Flüssiges Scrollen.** Wische in einem der fünf Diagramme, um alle Verläufe gemeinsam zu verschieben. Auch zwischen zwei Tagen folgen Kurven und Achsen der Bewegung.\n- **Bessere Orientierung auf der Zeitachse.** Bis 60 Tage steht an jeder Montagslinie das Datum. Ab 61 Tagen markieren Monatslinien den ersten Tag des Monats, etwa „Jan 27“. Bei längeren Archiven zeigt „1 Jahr“ bis zu 365 Tage. Ältere Daten bleiben per Wischen erreichbar.\n- **Aktuelle Trends.** Die Trendkarte vergleicht drei aufeinanderfolgende Siebentagesmittel bis einschließlich heute. So zählt eine am Sonntag erfasste Woche sofort. Die Glättung der Diagramme bleibt bei 14 Tagen.\n- **Kleinere Downloads.** Neben der Universal-APK gibt es vier für die jeweilige Prozessorarchitektur optimierte APKs.\n\n## Welche APK passt zu meinem Gerät?\n\nInstalliere **eine** der folgenden Dateien. Jede enthält die vollständige App.\n\n| Datei | Gerät |\n|---|---|\n| `NothingBox-1.4.2-arm64-v8a.apk` | Die meisten aktuellen Android-Smartphones und Tablets |\n| `NothingBox-1.4.2-armeabi-v7a.apk` | Geräte mit 32-Bit-ARM-System |\n| `NothingBox-1.4.2-x86_64.apk` | Android auf 64-Bit-x86, etwa im Emulator |\n| `NothingBox-1.4.2-x86.apk` | Android auf 32-Bit-x86 |\n| `NothingBox-1.4.2-universal.apk` | Alle vier Architekturen, wenn du unsicher bist |\n\n## Bestehende Installation aktualisieren\n\nExportiere vorher eine vollständige ZIP-Sicherung und bewahre sie außerhalb der App auf. Lass die App installiert, öffne die passende APK und wähle **Aktualisieren**. Bei einem Signaturkonflikt brich die Installation ab. Eine Deinstallation löscht lokale Daten.\n\nDie Datenbank bleibt bei Schema 2. Die App arbeitet weiterhin offline.","draft":true,"prerelease":false}
+          PAYLOAD
+          id="$(jq -er .id draft.json)"
+          gh api "$repo/releases/$id" > verified.json
+          jq -e --arg sha "$target" '.draft == true and .tag_name == "1.4.2" and .target_commitish == $sha and (.body | length > 500)' verified.json
+          jq -c '{id,html_url,name,draft,target_commitish,tag_name}' verified.json
