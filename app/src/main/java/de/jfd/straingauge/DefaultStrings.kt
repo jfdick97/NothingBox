@@ -96,6 +96,7 @@ internal object DefaultStrings {
         R.string.metric_tension to "Anspannung",
         R.string.period_one_month to "1 Monat",
         R.string.period_one_month_short to "1 Mon.",
+        R.string.period_one_year to "1 Jahr",
         R.string.period_three_months to "3 Monate",
         R.string.period_three_months_short to "3 Mon.",
         R.string.period_two_months to "2 Monate",

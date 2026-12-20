@@ -283,6 +283,7 @@
     <string name="chart_latest">Aktuell</string>
     <string name="chart_swipe_hint">Diagramme seitlich wischen, um den Zeitraum gemeinsam zu verschieben.</string>
     <string name="chart_points_hidden">Über 60 Tage: Einzelpunkte ausgeblendet. Tageskurve, Mittelwert und Streuungsband bleiben sichtbar.</string>
+    <string name="period_one_year">1 Jahr</string>
     <string name="period_one_month">1 Monat</string>
     <string name="period_two_months">2 Monate</string>
     <string name="period_three_months">3 Monate</string>
