@@ -1,22 +1,39 @@
-# NothingBox 1.4.2 · RC1
+# NothingBox 1.4.2 · Revision 10
 
-Version 1.4.2, Revision 10. Der Branch `release/1.4.2-rc1` baut auf dem 1.4.1-Kandidaten auf.
+## Was ist neu?
 
-## Diagramme
+- **Flüssiges Scrollen.** Wische in einem der fünf Diagramme, um alle Verläufe gemeinsam zu verschieben. Auch zwischen zwei Tagen folgen Kurven und Achsen der Bewegung.
+- **Bessere Orientierung auf der Zeitachse.** Bis 60 Tage steht an jeder Montagslinie das Datum. Ab 61 Tagen markieren Monatslinien den ersten Tag des Monats, etwa „Jan 27“. Bei längeren Archiven zeigt „1 Jahr“ bis zu 365 Tage. Ältere Daten bleiben per Wischen erreichbar.
+- **Aktuelle Trends.** Die Trendkarte vergleicht drei aufeinanderfolgende Siebentagesmittel bis einschließlich heute. So zählt eine am Sonntag erfasste Woche sofort. Die Glättung der Diagramme bleibt bei 14 Tagen.
+- **Kleinere Downloads.** Neben der Universal-APK gibt es vier für die jeweilige Prozessorarchitektur optimierte APKs.
 
-- Bis zu 60 sichtbare Tage erhalten Montagslinien mit diagonalem Datum.
-- Ab 61 Tagen markieren Linien jeden Monatsersten. Monatskürzel und zweistelliges Jahr helfen beim Jahreswechsel.
-- „Alles“ zeigt höchstens 365 Kalendertage. Bei einem längeren Archiv heißt die Auswahl „1 Jahr“. Mit einer Wischbewegung nach rechts oder dem linken Pfeil erreichst du ältere Daten. „Aktuell“ führt zum neuesten Zeitraum.
-- Alle fünf Diagramme bewegen sich gemeinsam, auch zwischen zwei Tagen. Mittelwerte, Tagesanzahl und Faktoren berücksichtigen weiterhin ganze Tage. Der 21-Tage-Trend und die 14-Tage-Glättung bleiben erhalten.
+## Welche APK passt zu meinem Gerät?
 
-## Bauen und installieren
+Installiere **eine** der folgenden Dateien. Jede enthält die vollständige App.
 
-Vor einem Update ein vollständiges ZIP exportieren und die bisherige Installation behalten. Im Projektordner lokale Änderungen prüfen und gegebenenfalls sichern.
+| Datei | Gerät |
+|---|---|
+| `NothingBox-1.4.2-arm64-v8a.apk` | Die meisten aktuellen Android-Smartphones und Tablets |
+| `NothingBox-1.4.2-armeabi-v7a.apk` | Geräte mit 32-Bit-ARM-System |
+| `NothingBox-1.4.2-x86_64.apk` | Android auf 64-Bit-x86, etwa im Emulator |
+| `NothingBox-1.4.2-x86.apk` | Android auf 32-Bit-x86 |
+| `NothingBox-1.4.2-universal.apk` | Alle vier Architekturen, wenn du unsicher bist |
+
+## Bestehende Installation aktualisieren
+
+Exportiere vorher eine vollständige ZIP-Sicherung und bewahre sie außerhalb der App auf. Lass die App installiert, öffne die passende APK und wähle **Aktualisieren**. Bei einem Signaturkonflikt brich die Installation ab. Eine Deinstallation löscht lokale Daten.
+
+Die Datenbank bleibt bei Schema 2. Die App arbeitet weiterhin offline.
+
+## Aus dem Quellcode bauen
+
+Das Projekt verwendet AGP 9.5.3, Gradle 9.6.0 und das integrierte Kotlin. Room 2.8.4 verwendet KSP. Für das SDK und die Gradle-JVM siehe [README](README.md).
+
+Nach Veröffentlichung des Tags im sauberen Arbeitsverzeichnis ausführen:
 
 ```powershell
-git fetch origin
-git switch release/1.4.2-rc1
-git pull --ff-only origin release/1.4.2-rc1
+git fetch origin --tags
+git switch --detach 1.4.2
 git rev-parse --short=8 HEAD
 ```
 

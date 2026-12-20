@@ -1,4 +1,6 @@
-# Prüfstatus — NothingBox 1.4.2 (RC1)
+# Prüfstatus — NothingBox 1.4.2
+
+Für den [Build mit AGP 9.5.3 und Room 2.8.4](https://github.com/jfdick97/NothingBox/actions/runs/50630978263) wurden Debug-Build, Unit-Tests, Lint, ARM64-Gerätebuild und fünf mit einem Testschlüssel signierte Release-APKs erfolgreich geprüft. Der lokale Build wurde als funktionsfähig zurückgemeldet. Die Signaturen der zur Veröffentlichung bestimmten APKs müssen separat geprüft werden.
 
 Die Tests in `ChartWindowTest.kt` prüfen unter anderem Monatswechsel, Schaltjahre, die Grenze bei 60 Tagen, die 365-Tage-Ansicht und die Position bei Bewegungen um Bruchteile eines Tages. Auf dem Gerät sind Abstände der Achsenbeschriftung und das Scrollverhalten noch zu prüfen. Siehe [Prüfliste für 1.4.2](RELEASE-1.4.2.md).
 

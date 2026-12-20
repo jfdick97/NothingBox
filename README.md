@@ -1,10 +1,10 @@
-# NothingBox – Android-App 1.4.2 (RC1)
+# NothingBox – Android-App 1.4.2
 
 Lokale Android-App zum Fotografieren und Auswerten des **MyNothingBoxStrainGauge OnePagers, linke Hälfte**. Dashboard beim Start; **+ unten rechts** öffnet die Kamera. Keine Freitext- oder Datumserkennung, kein Server, keine Internetberechtigung.
 
 **Vorhandene Installation aktualisieren:** zuerst [die Update-Hinweise für 1.4.2](RELEASE-1.4.2.md) lesen und eine ZIP-Sicherung exportieren. Ein Update benötigt dieselbe Application-ID und denselben Signierschlüssel; die App auf dem Telefon installiert lassen.
 
-## Stand 1.4.2 (RC1)
+## Stand 1.4.2
 
 [APK-Auswahl, Signierung und Gerätetests für 1.4.2](RELEASE-1.4.2.md) · [Neu in 1.4.0](RELEASE-1.4.0.md)
 
