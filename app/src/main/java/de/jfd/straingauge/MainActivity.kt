@@ -1016,7 +1016,9 @@ fun Settings(model:AppModel){
         Text(
             text = tr(
                 R.string.app_version_description,
-                BuildConfig.VERSION_NAME
+                BuildConfig.VERSION_NAME,
+                BuildConfig.VERSION_CODE,
+                BuildConfig.GIT_COMMIT
             ),
             style = MaterialTheme.typography.labelSmall
         )

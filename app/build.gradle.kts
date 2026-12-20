@@ -4,6 +4,19 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
     id("org.jetbrains.kotlin.kapt")
 }
+// Track HEAD as a Gradle input, including when the configuration cache is enabled.
+val gitCommit = try {
+    providers.exec {
+        workingDir(rootDir)
+        commandLine("git", "rev-parse", "--verify", "HEAD")
+        isIgnoreExitValue = true
+    }.standardOutput.asText.get().trim()
+} catch (_: GradleException) {
+    "" // Git may be unavailable when building from a source archive.
+}
+val shortCommit = gitCommit.takeIf { it.matches(Regex("[0-9a-f]{40}")) }
+    ?.take(8) ?: "—"
+
 android {
     namespace = "de.jfd.straingauge"
     compileSdk = 35
@@ -13,6 +26,7 @@ android {
         targetSdk = 35
         versionCode = 7
         versionName = "1.3.0"
+        buildConfigField("String", "GIT_COMMIT", "\"$shortCommit\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildFeatures {
