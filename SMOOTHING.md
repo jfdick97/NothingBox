@@ -24,11 +24,14 @@ the band has alpha 0.16, and raw daily connectors have alpha 0.35.
 
 ## Time windows and navigation
 
-Both linked period selectors offer 1 month (30 days), 2 months (60 days), 3 months
-(90 days), and all. Fixed windows retain their calendar width for short archives.
-Monday dividers appear in 30/60-day views and in all-mode spans up to 60 days.
-90-day views and longer all-mode spans omit dividers. Individual dots are hidden
-above 60 visible days; faint daily segments, mean, and band remain.
+Both linked period selectors offer 30, 60 and 90 days plus the archive view.
+The latter shows up to 365 calendar days, including days without a measurement.
+For longer archives the label changes from All to 1 year and the view can pan.
+Short archives keep their full span in All. Fixed windows retain their width.
+
+Through 60 days each Monday has a divider and a diagonal date (28.12. or 12/28).
+Longer windows mark the first of each month with an abbreviated month and a
+two-digit year. They hide individual dots but retain line segments, mean and band.
 
 Swiping any chart horizontally pans one shared calendar viewport with fling
 support, clamped to archive bounds. Dragging right moves to older dates. All
@@ -36,7 +39,11 @@ metrics, stress statistics, period summaries, factor counts and visible dates
 follow the viewport. The separate weekly-statistics card keeps its selected week.
 Earlier/later buttons offer an alternative to gestures and Latest returns to the
 latest window. Changing period resets the viewport to the latest dates; both
-selectors remain linked. All has no outside dates and does not pan.
+selectors remain linked. The arrows advance by one visible span, including in the yearly view.
+
+Summary dates use the nearest whole day. Drawing adds the fractional remainder
+to the coordinates of the raw line, points, mean, band, dividers and labels.
+Extra samples outside the viewport keep segments continuous at the clip edges.
 
 ## Verification
 
@@ -61,13 +68,13 @@ Manual phone checks:
 3. Swipe each chart including stress, fling to both bounds, and confirm that
    dates, summaries and factors move together while vertical scrolling works.
 4. Check arrows, Latest, and both linked period selectors.
-5. Check Monday dividers and marker visibility at 30/60/90 days and all-mode
-   spans of exactly 60/61 days, in both languages and both themes.
+5. Check Monday and month labels at 60/61 days, in both languages and both themes.
+6. Pan a multi-year archive from the latest date to the first, including across February 29.
 
 ## Responsive period labels
 
 Both selectors consistently use 1 month / 2 months / 3 months / All (German:
-1 Monat / 2 Monate / 3 Monate / Alles). The windows are fixed 30/60/90 days.
+1 Monat / 2 Monate / 3 Monate / Alles). The fourth option reads 1 year / 1 Jahr for longer archives. The windows are fixed 30/60/90 days.
 Restored legacy 28-day selection state maps to 30 days, including navigation.
 
 The selector measures actual label widths using the current locale, font and font

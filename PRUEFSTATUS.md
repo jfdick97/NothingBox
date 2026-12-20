@@ -1,4 +1,8 @@
-# Prüfstatus — NothingBox 1.4.1 (RC1)
+# Prüfstatus — NothingBox 1.4.2 (RC1)
+
+Die Tests in `ChartWindowTest.kt` prüfen unter anderem Monatswechsel, Schaltjahre, die Grenze bei 60 Tagen, die 365-Tage-Ansicht und die Position bei Bewegungen um Bruchteile eines Tages. Auf dem Gerät sind Abstände der Achsenbeschriftung und das Scrollverhalten noch zu prüfen. Siehe [Prüfliste für 1.4.2](RELEASE-1.4.2.md).
+
+## Archiv — NothingBox 1.4.1 (RC1)
 
 Der [Workflow](.github/workflows/android.yml) prüft zusätzlich zum Debug-Build die fünf optimierten Release-APKs. Die Aufgabe `collectReleaseApks` prüft pro APK die enthaltenen Architekturen sowie OpenCV und die C++-Laufzeit. Die CI kontrolliert auch, dass R8 eine Zuordnungstabelle erzeugt hat.
 

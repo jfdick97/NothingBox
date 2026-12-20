@@ -8,19 +8,15 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.unit.dp
-import java.time.LocalDate
 
 /** Draw each consecutive run independently, so neither line nor band bridges gaps. */
 fun DrawScope.drawSmoothedSeries(
     points: List<SmoothedPoint>,
-    start: LocalDate,
-    end: LocalDate,
+    scale: ChartScale,
     color: Color
 ) {
-    val startDay = start.toEpochDay().toDouble()
-    val span = (end.toEpochDay() - start.toEpochDay()).coerceAtLeast(1L).toDouble()
     fun position(day: Double, value: Double) = Offset(
-        ((day - startDay) / span * size.width).toFloat(),
+        scale.x(day),
         ((1.0 - value / 10.0) * size.height).toFloat()
     )
     val segments = mutableListOf<MutableList<SmoothedPoint>>()

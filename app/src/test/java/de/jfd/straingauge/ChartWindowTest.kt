@@ -3,6 +3,7 @@ package de.jfd.straingauge
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.temporal.ChronoUnit
+import java.util.Locale
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -69,5 +70,39 @@ class ChartWindowTest {
     @Test fun restoredFourWeekSelectionMigratesToThirtyDays() {
         assertEquals(30, normalizedChartPeriod(28))
         assertEquals(chartWindow(archive, today, 30, 20f), chartWindow(archive, today, 28, 20f))
+    }
+
+    @Test fun oneYearLimitStillReachesOldestDayAcrossLeapYear() {
+        val latest = LocalDate.of(2028, 12, 31)
+        val dates = listOf(first, latest)
+        val recent = chartWindow(dates, latest, 0, 0f)
+        assertEquals(364L, ChronoUnit.DAYS.between(recent.start, recent.end))
+        assertEquals(latest, recent.end)
+        assertTrue(recent.maxOffsetDays > 365f)
+        val oldest = chartWindow(dates, latest, 0, Float.MAX_VALUE)
+        assertEquals(first, oldest.start)
+        assertEquals(first.plusDays(364), oldest.end)
+        assertEquals(0f, chartWindow(listOf(first), first.plusDays(364), 0, 0f).maxOffsetDays, 0f)
+        assertEquals(1f, chartWindow(listOf(first), first.plusDays(365), 0, 0f).maxOffsetDays, 0f)
+    }
+
+    @Test fun monthlyTicksAndLocalizedLabels() {
+        val dec = LocalDate.of(2026, 12, 1)
+        val jan = dec.plusMonths(1)
+        assertEquals(listOf(dec, jan), monthStarts(dec.minusDays(1), jan))
+        assertEquals(listOf(jan), monthStarts(dec.plusDays(1), jan))
+        assertEquals("Dez 26", axisLabel(dec, false, Locale.GERMAN))
+        assertEquals("Jan 27", axisLabel(jan, false, Locale.ENGLISH))
+        assertEquals("04.01.", axisLabel(jan.plusDays(3), true, Locale.GERMAN))
+        assertEquals("01/04", axisLabel(jan.plusDays(3), true, Locale.ENGLISH))
+    }
+
+    @Test fun fractionalMotionIsContinuousAcrossSummaryDateChanges() {
+        for (offset in listOf(0f, 0.1f, 0.49f, 0.5f, 0.51f, 1.25f)) {
+            val window = chartWindow(archive, today, 30, offset)
+            val rounded = ChronoUnit.DAYS.between(window.end, today).toFloat()
+            val scale = ChartScale(window.start, window.end, offset - rounded, 290f)
+            assertEquals(90f + offset * 10f, scale.x(today.minusDays(20).toEpochDay().toDouble()), 0.001f)
+        }
     }
 }
