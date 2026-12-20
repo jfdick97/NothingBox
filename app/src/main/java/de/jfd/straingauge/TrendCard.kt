@@ -206,7 +206,7 @@ fun TrendCard(assessment: TrendAssessment) {
                 }
 
                 Text(
-                    text = tr(R.string.trend_this_assessment_looks_at_changes_across_three_completed),
+                    text = tr(R.string.trend_rolling_periods),
                     style = MaterialTheme.typography.bodySmall
                 )
             }
@@ -244,7 +244,7 @@ private fun TrendDetails(
         )
 
         Text(
-            text = tr(R.string.trend_weekly_means) +
+            text = tr(R.string.trend_period_means) +
                     trend.weeklyMeans.joinToString(" → ") {
                         trendNumber(it)
                     },

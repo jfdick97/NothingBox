@@ -2,6 +2,8 @@
 
 Version 1.4.1, Revision 9. RC1 bezeichnet den Teststand auf dem Branch `release/1.4.1-rc1`. Das Menü zeigt zusätzlich den kurzen Git-Commit. Alle Varianten nutzen dieselbe Application-ID `de.jfd.straingauge` und dasselbe Datenformat wie 1.4.0.
 
+Die Trendkarte berücksichtigt jetzt die letzten 14 Kalendertage einschließlich heute. Auch am Sonntag geht eine gerade eingetragene Woche sofort in den Vergleich ein.
+
 ## Passende APK auswählen
 
 Installiere genau eine Datei. Jede APK enthält die vollständige Anwendung.
@@ -44,5 +46,6 @@ R8 optimiert den Java- und Kotlin-Code. Die OpenCV-Java-Schnittstelle bleibt fü
 - Auf dem S23 die signierte ARM64-APK über 1.4.0 installieren. Im Menü Version 1.4.1, Revision 9 und den erwarteten Commit prüfen.
 - Gespeicherte Tage, Zusatznamen, Fotos und Sprache vergleichen. Einträge bearbeiten, App neu starten und Persistenz prüfen.
 - Künstliches Testblatt und echtes Kamerafoto auswerten. Skalen und Faktoren prüfen. Einen Testscan speichern und erneut öffnen.
+- In der Trendkarte prüfen, dass der Zeitraum heute endet und vor 13 Tagen beginnt. Für jede Messgröße mit mindestens vier Einträgen pro Hälfte die beiden 7-Tage-Mittelwerte vergleichen, sofern ein Trend angezeigt wird.
 - Dashboard verschieben, Sprache wechseln, ZIP exportieren und in einer separaten Testinstallation importieren.
 - Wenn verfügbar, die Universal-APK und die weiteren ABIs auf passenden Geräten oder Emulatoren testen. Je Test APK, Android-Version, Commit und Ergebnis festhalten.

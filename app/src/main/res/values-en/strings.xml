@@ -145,14 +145,14 @@
     <string name="trend_tension_is_easing" formatted="false">"Tension is easing"</string>
     <string name="trend_tension_is_increasing" formatted="false">"Tension is increasing"</string>
     <string name="trend_the_available_metrics_currently_show_no_pronounced_trend" formatted="false">"The available metrics currently show no pronounced trend under the defined rules."</string>
-    <string name="trend_there_is_not_enough_data_for_a_trend" formatted="false">"There is not enough data for a trend assessment yet. Each metric needs at least four daily values in each of the last three completed weeks."</string>
+    <string name="trend_there_is_not_enough_data_for_a_trend" formatted="false">"Each metric needs at least four daily values in each half of the last 14 days, including today."</string>
     <string name="trend_things_moving_in_a_helpful_direction" formatted="false">"Things moving in a helpful direction"</string>
-    <string name="trend_this_assessment_looks_at_changes_across_three_completed" formatted="false">"This assessment looks at changes across three completed weeks. The insights relate to the values you recorded."</string>
+    <string name="trend_rolling_periods" formatted="false">"The last 14 days include today. We compare the average for the first 7 days with the average for the last 7 days."</string>
     <string name="trend_time_to_take_good_care_of_yourself" formatted="false">"Time to take good care of yourself"</string>
     <string name="trend_two_areas_could_use_a_little_attention_take" formatted="false">"Two areas could use a little attention. Take your time to consider what might be connected and where some relief could be possible. One manageable step is enough to begin."</string>
     <string name="trend_two_developments_to_keep_an_eye_on" formatted="false">"Two developments to keep an eye on"</string>
     <string name="trend_unfavourable_developments">"Unfavourable developments: %1$s"</string>
-    <string name="trend_weekly_means" formatted="false">"Weekly means: "</string>
+    <string name="trend_period_means" formatted="false">"7-day averages: "</string>
     <string name="trend_when_your_room_to_act_shrinks_it_can" formatted="false">"When your room to act shrinks, it can help to separate fixed constraints from the choices that are still yours. Perhaps there is one small decision you can reclaim."</string>
     <string name="trend_your_energy_is_increasing_an_encouraging_development_you" formatted="false">"Your energy is increasing—an encouraging development. You can enjoy it without immediately committing all of it again."</string>
     <string name="trend_your_entries_show_encouraging_changes_in_several_areas" formatted="false">"Your entries show encouraging changes in several areas. You can take a moment to recognise and appreciate them. Perhaps you would like to note what is helping you right now."</string>

@@ -148,14 +148,14 @@
     <string name="trend_tension_is_easing" formatted="false">"Anspannung nimmt ab"</string>
     <string name="trend_tension_is_increasing" formatted="false">"Anspannung nimmt zu"</string>
     <string name="trend_the_available_metrics_currently_show_no_pronounced_trend" formatted="false">"Bei den auswertbaren Messgrößen zeigt sich nach den festgelegten Regeln aktuell kein ausgeprägter Trend."</string>
-    <string name="trend_there_is_not_enough_data_for_a_trend" formatted="false">"Für eine Trendbewertung fehlen noch Daten. Benötigt werden je Messgröße mindestens vier Tageswerte in jeder der letzten drei abgeschlossenen Wochen."</string>
+    <string name="trend_there_is_not_enough_data_for_a_trend" formatted="false">"Für einen Trend braucht jede Messgröße mindestens vier Tageswerte pro 7-Tage-Zeitraum. Die letzten 14 Tage schließen heute ein."</string>
     <string name="trend_things_moving_in_a_helpful_direction" formatted="false">"Das entwickelt sich günstig"</string>
-    <string name="trend_this_assessment_looks_at_changes_across_three_completed" formatted="false">"Bewertet werden Veränderungen über drei abgeschlossene Wochen. Die Hinweise beziehen sich auf deine erfassten Werte."</string>
+    <string name="trend_rolling_periods" formatted="false">"Die letzten 14 Tage schließen heute ein. Wir vergleichen die Mittelwerte der ersten und der letzten 7 Tage."</string>
     <string name="trend_time_to_take_good_care_of_yourself" formatted="false">"Zeit, gut auf dich zu achten"</string>
     <string name="trend_two_areas_could_use_a_little_attention_take" formatted="false">"Zwei Bereiche verdienen gerade etwas Aufmerksamkeit. Schau in Ruhe, was zusammenhängen könnte und wo eine kleine Entlastung möglich wäre. Ein überschaubarer Schritt genügt für den Anfang."</string>
     <string name="trend_two_developments_to_keep_an_eye_on" formatted="false">"Zwei Entwicklungen im Blick"</string>
     <string name="trend_unfavourable_developments">"Ungünstige Entwicklungen: %1$s"</string>
-    <string name="trend_weekly_means" formatted="false">"Wochenmittel: "</string>
+    <string name="trend_period_means" formatted="false">"7-Tage-Mittelwerte: "</string>
     <string name="trend_when_your_room_to_act_shrinks_it_can" formatted="false">"Wenn der Spielraum kleiner wird, kann es helfen, feste Vorgaben und eigene Möglichkeiten auseinanderzuhalten. Vielleicht gibt es eine kleine Entscheidung, die wieder bei dir liegen darf."</string>
     <string name="trend_your_energy_is_increasing_an_encouraging_development_you" formatted="false">"Deine Energie nimmt zu – eine erfreuliche Entwicklung. Du darfst dich darüber freuen, ohne sie gleich wieder vollständig zu verplanen."</string>
     <string name="trend_your_entries_show_encouraging_changes_in_several_areas" formatted="false">"Deine Einträge zeigen in mehreren Bereichen eine günstige Entwicklung. Das darfst du wahrnehmen und würdigen. Vielleicht möchtest du festhalten, was dir gerade guttut."</string>
