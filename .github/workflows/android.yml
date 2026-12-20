@@ -20,3 +20,61 @@ jobs:
         run: python3 tools/check_localization.py
       - name: Build, unit tests, and lint
         run: bash gradlew :app:assembleDebug :app:assembleDebugAndroidTest :app:testDebugUnitTest :app:lintDebug --stacktrace
+      - name: Simulate Android Studio Run on an ARM64 phone
+        run: |
+          bash gradlew :app:assembleDebug -Pandroid.injected.build.abi=arm64-v8a,armeabi-v7a
+          python3 - <<'PY'
+          import json, pathlib, zipfile
+          # Studio can redirect device APKs to intermediates and choose an ABI suffix.
+          matches = []
+          for path in pathlib.Path("app/build").rglob("output-metadata.json"):
+              data = json.loads(path.read_text())
+              if data.get("variantName") != "debug" or data.get("artifactType", {}).get("type") != "APK":
+                  continue
+              print(path, data["elements"])
+              for element in data["elements"]:
+                  apk = path.parent / element["outputFile"]
+                  if apk.is_file() and any(f["value"] == "arm64-v8a" for f in element["filters"]):
+                      matches.append(apk)
+          assert matches, "Missing device-specific ARM64 output"
+          for apk in matches:
+              with zipfile.ZipFile(apk) as archive:
+                  assert "lib/arm64-v8a/libopencv_java4.so" in archive.namelist()
+          PY
+  release-apks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build and verify optimized APKs without release credentials
+        run: |
+          bash gradlew :app:assembleRelease --stacktrace
+          test -s app/build/outputs/mapping/release/mapping.txt
+          for abi in arm64-v8a armeabi-v7a x86 x86_64 universal; do
+            test -s app/build/outputs/nothingbox/NothingBox-*-"$abi"-unsigned.apk
+          done
+      - name: Check signed packaging with a disposable CI key
+        shell: bash
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/nothingbox-test.p12"
+          trap 'rm -f "$key"' EXIT
+          password="$(openssl rand -hex 16)"
+          keytool -genkeypair -keystore "$key" -storetype PKCS12 -alias ci \
+            -keyalg RSA -keysize 2048 -validity 2 -dname "CN=NothingBox CI" \
+            -storepass "$password" -keypass "$password"
+          bash gradlew :app:assembleRelease \
+            -Pandroid.injected.signing.store.file="$key" \
+            -Pandroid.injected.signing.store.password="$password" \
+            -Pandroid.injected.signing.key.alias=ci \
+            -Pandroid.injected.signing.key.password="$password" \
+            -Pandroid.injected.signing.store.type=PKCS12
+          signer="$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)"
+          for abi in arm64-v8a armeabi-v7a x86 x86_64 universal; do
+            "$signer" verify app/build/outputs/nothingbox/NothingBox-*-"$abi".apk
+          done

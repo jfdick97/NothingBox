@@ -1,8 +1,6 @@
 package de.jfd.straingauge
 
-import java.time.DayOfWeek
 import java.time.LocalDate
-import java.time.temporal.TemporalAdjusters
 
 private const val MIN_DAYS_PER_WEEK = 4
 private const val MIN_WEEKLY_CHANGE = 0.25
@@ -33,45 +31,19 @@ data class TrendAssessment(
     val improvements: List<MetricTrend>
 )
 
-/**
- * Prüft einen durchgängigen Trend in der angegebenen Richtung.
- *
- * direction = 1.0: steigende Werte
- * direction = -1.0: fallende Werte
- */
-private fun followsDirection(
-    means: List<Double>,
-    direction: Double
-): Boolean {
-    if (means.size < 3) return false
+private fun followsDirection(means: List<Double>, direction: Double): Boolean =
+    direction * (means.last() - means.first()) >= MIN_TOTAL_CHANGE - EPSILON &&
+        means.zipWithNext().all { (before, after) ->
+            direction * (after - before) >= MIN_WEEKLY_CHANGE - EPSILON
+        }
 
-    val weeklyChanges = means.zipWithNext { before, after ->
-        direction * (after - before)
-    }
-
-    val totalChange =
-        direction * (means.last() - means.first())
-
-    return weeklyChanges.all {
-        it >= MIN_WEEKLY_CHANGE - EPSILON
-    } && totalChange >= MIN_TOTAL_CHANGE - EPSILON
-}
-
+/** Three consecutive seven-day periods, oldest first, ending today. */
 fun assessTrends(
     days: List<DayEntry>,
     today: LocalDate = LocalDate.now()
 ): TrendAssessment {
-    val currentMonday = today.with(
-        TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY)
-    )
-
-    val weekStarts = listOf(3L, 2L, 1L).map {
-        currentMonday.minusWeeks(it)
-    }
-
-    val daysByDate = days.associateBy {
-        LocalDate.parse(it.date)
-    }
+    val periodStarts = listOf(today.minusDays(20), today.minusDays(13), today.minusDays(6))
+    val daysByDate = days.associateBy { it.date }
 
     val warnings = mutableListOf<MetricTrend>()
     val improvements = mutableListOf<MetricTrend>()
@@ -79,9 +51,9 @@ fun assessTrends(
     var assessedMetrics = 0
 
     metricNames.indices.forEach { metric ->
-        val availableMeans = weekStarts.map { weekStart ->
+        val availableMeans = periodStarts.map { periodStart ->
             val values = (0L..6L).mapNotNull { offset ->
-                daysByDate[weekStart.plusDays(offset)]
+                daysByDate[periodStart.plusDays(offset).toString()]
                     ?.values()
                     ?.get(metric)
             }
@@ -108,24 +80,15 @@ fun assessTrends(
         val unfavorableDirection =
             if (metric < 2) 1.0 else -1.0
 
-        if (followsDirection(means, unfavorableDirection)) {
-            warnings += MetricTrend(
-                metricIndex = metric,
-                weeklyMeans = means
-            )
-        } else if (
-            followsDirection(means, -unfavorableDirection)
-        ) {
-            improvements += MetricTrend(
-                metricIndex = metric,
-                weeklyMeans = means
-            )
+        when {
+            followsDirection(means, unfavorableDirection) -> warnings += MetricTrend(metric, means)
+            followsDirection(means, -unfavorableDirection) -> improvements += MetricTrend(metric, means)
         }
     }
 
     return TrendAssessment(
-        start = weekStarts.first(),
-        end = currentMonday.minusDays(1),
+        start = periodStarts.first(),
+        end = today,
         assessedMetrics = assessedMetrics,
         warnings = warnings,
         improvements = improvements
