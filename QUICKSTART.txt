@@ -1,4 +1,4 @@
-NOTHINGBOX – VERSION 1.4.2 (RC1)
+NOTHINGBOX – VERSION 1.4.2
 
 Für signierte APKs und Updates zuerst RELEASE-1.4.2.md lesen.
 Die folgenden Schritte sind für die Entwicklung mit einer Debug-Installation.
