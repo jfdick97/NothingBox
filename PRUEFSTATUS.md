@@ -1,4 +1,13 @@
-# Prüfstatus — NothingBox 1.3.0
+# Prüfstatus — NothingBox 1.4.0
+
+Der Release-Kandidat verwendet `versionName = "1.4.0"` und `versionCode = 8`.
+Die [Android-Checks](.github/workflows/android.yml) prüfen die Sprachressourcen, bauen App und Test-APK und führen JVM-Tests sowie Lint aus. Das Ergebnis gilt jeweils für den geprüften Commit.
+
+[PR #7](https://github.com/jfdick97/NothingBox/pull/7) dokumentiert 14 Scanner-Testfälle auf dem Entwicklungsrechner. Der Praxistest an gebundenen Buchseiten bleibt offen.
+
+Für 1.4.0 sind die [Geräteprüfungen einschließlich des Updates von 1.3.0](UPDATE-1.4.md) und die Ausführung der Instrumentationstests noch offen. Die folgenden Nachweise betreffen frühere Versionen.
+
+## Archiv — NothingBox 1.3.0
 
 Dokumentationsstand: **3. November 2026**. Geprüfter Quellstand:
 `71ae6376335cf2033f9f85ef8387108eddec07b0`
@@ -72,7 +81,7 @@ ausgeführt. Die oben verlinkte CI bleibt der vorhandene Build-Nachweis.
 
 Die folgenden Ergebnisse sind als Historie übernommen. Sie wurden
 für diese Dokumentationsaktualisierung nicht erneut ausgeführt und gelten nicht
-als aktuelle Gerätevalidierung von 1.3.0.
+als Gerätevalidierung von 1.3.0.
 
 ### Damals abgeschlossen
 
@@ -93,4 +102,4 @@ Die fünf Android-Integrationstests sind kompiliert und beigelegt, wurden hier a
 
 Insbesondere die Android-spezifische JNI-Ausführung und die Room-Schemavalidierung nach der Migration sind damit noch nicht als auf einem Gerät bestanden zu verstehen. Die Host-Prüfung des Migrations-SQL ist eine zusätzliche Prüfung, kein Ersatz dafür.
 
-Bitte die neue App auf deinem Smartphone mit dem vorhandenen Foto testen und bei einer neuen Kameraaufnahme die markierten Punkte mit den angezeigten Werten vergleichen. Für den aktuellen Stand gelten [README.md](README.md), [UPDATE-1.3.md](UPDATE-1.3.md) und die [Geräte-Validierungsmatrix](GERAETEVALIDIERUNG-1.3.md). [UPDATE-0.2.md](UPDATE-0.2.md) bleibt als historische Anleitung erhalten.
+Bitte die neue App auf deinem Smartphone mit dem vorhandenen Foto testen und bei einer neuen Kameraaufnahme die markierten Punkte mit den angezeigten Werten vergleichen. Für den damaligen Stand gelten [README.md](README.md), [UPDATE-1.3.md](UPDATE-1.3.md) und die [Geräte-Validierungsmatrix](GERAETEVALIDIERUNG-1.3.md). [UPDATE-0.2.md](UPDATE-0.2.md) bleibt als historische Anleitung erhalten.

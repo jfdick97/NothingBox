@@ -1,4 +1,4 @@
-# App languages — NothingBox 1.3.0
+# App languages — NothingBox 1.4.0
 
 NothingBox supports German, English, and the device's language preference. Choose
 **the language icon between saved scans and the menu in the dashboard toolbar**. The app uses AppCompat's per-app locale API and
@@ -72,7 +72,7 @@ Windows PowerShell: `.\gradlew.bat :app:connectedDebugAndroidTest`.
 Save the reports in `app/build/reports/androidTests/connected/` and
 `app/build/outputs/androidTest-results/connected/`.
 
-Follow [GERAETEVALIDIERUNG-1.3.md](GERAETEVALIDIERUNG-1.3.md) for the ordered
+Start with the [1.4 update checks](UPDATE-1.4.md). Follow [GERAETEVALIDIERUNG-1.3.md](GERAETEVALIDIERUNG-1.3.md) for the ordered
 device matrix, fixtures, expected results and evidence template (German).
 It covers Android 12-or-lower and Android 13+, locale persistence, scan review,
 existing backups/custom names and reminder notifications. Emulator checks are

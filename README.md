@@ -1,25 +1,27 @@
-# NothingBox – Android-App 1.3.0
+# NothingBox – Android-App 1.4.0
 
 Lokale Android-App zum Fotografieren und Auswerten des **MyNothingBoxStrainGauge OnePagers, linke Hälfte**. Dashboard beim Start; **+ unten rechts** öffnet die Kamera. Keine Freitext- oder Datumserkennung, kein Server, keine Internetberechtigung.
 
-**Vorhandene Installation aktualisieren:** zuerst [UPDATE-1.3.md](UPDATE-1.3.md) lesen und eine ZIP-Sicherung exportieren. Ein Update benötigt dieselbe Application-ID und denselben Signierschlüssel; die App auf dem Telefon installiert lassen.
+**Vorhandene Installation aktualisieren:** zuerst [UPDATE-1.4.md](UPDATE-1.4.md) lesen und eine ZIP-Sicherung exportieren. Ein Update benötigt dieselbe Application-ID und denselben Signierschlüssel; die App auf dem Telefon installiert lassen.
 
-## Stand 1.3.0
+## Stand 1.4.0
+
+[Neu in 1.4.0](RELEASE-1.4.0.md) · [Update und Gerätetests](UPDATE-1.4.md)
 
 - Deutsch, Englisch oder Systemsprache über das **Sprachsymbol zwischen Scans und Menü** im Dashboard. Die Auswahl wird gespeichert; Android 13+ bietet zusätzlich die App-Sprache in den Systemeinstellungen.
 - Einblendbare Stress-Statistik mit kombiniertem Stressindex, Mittelwert, Standardabweichung und Verlauf.
 - Wochenstatistik, Trendhinweise, synchronisierte Zeitraumauswahl und Erinnerungen an eine noch leere Vorwoche.
 - Helles und dunkles Design folgen dem System-Theme.
-- Version **1.3.0**, `versionCode = 7`; die Anzeige im Menü kommt aus `BuildConfig.VERSION_NAME`. Beide Versionswerte werden in `app/build.gradle.kts` gepflegt.
+- Das Menü zeigt Version **1.4.0**, Revision **8** und die ersten acht Zeichen des beim Build ausgecheckten Commits. Ohne Git-Metadaten erscheint ein Strich.
 
-Diese Übersicht beschreibt den Funktionsumfang von 1.3.0, keine abgeschlossene Gerätefreigabe. Der [Prüfstatus](PRUEFSTATUS.md) trennt CI-Nachweise von offenen Gerätetests.
+Diese Übersicht beschreibt den Funktionsumfang von 1.4.0, keine abgeschlossene Gerätefreigabe. Der [Prüfstatus](PRUEFSTATUS.md) trennt CI-Nachweise von offenen Gerätetests.
 
 | Anleitung | Inhalt |
 |---|---|
 | [QUICKSTART.txt](QUICKSTART.txt) | Projekt öffnen und erste Auswertung |
-| [UPDATE-1.3.md](UPDATE-1.3.md) | Bestehende Installation sicher aktualisieren |
+| [UPDATE-1.4.md](UPDATE-1.4.md) | Bestehende Installation sicher aktualisieren |
 | [LOCALIZATION.md](LOCALIZATION.md) | Sprachwahl, Ressourcen und Übersetzungspflege (Englisch) |
-| [GERAETEVALIDIERUNG-1.3.md](GERAETEVALIDIERUNG-1.3.md) | Geordnete Emulator-/Telefonmatrix mit Soll-Ergebnissen |
+| [GERAETEVALIDIERUNG-1.3.md](GERAETEVALIDIERUNG-1.3.md) | Basisprüfungen aus 1.3 für Emulator und Telefon |
 | [PRUEFSTATUS.md](PRUEFSTATUS.md) | Belegte Prüfungen und verbleibende Lücken |
 
 ## Start mit Android Studio
@@ -57,7 +59,9 @@ Die automatische Punktmessung speichert Double-Werte mit zwei berechneten Nachko
 ## Dashboard und gespeicherte Daten
 
 - Vier zeitlich ausgerichtete Diagramme mit gleicher Skala 0–10.
-- Zeiträume 4 Wochen, 3 Monate, alles; fehlende Werte und Tage erzeugen Lücken.
+- Wähle 1 Monat (30 Tage), 2 Monate (60 Tage), 3 Monate (90 Tage) oder alle Daten. Wische nach rechts, um frühere Werte zu sehen. Alle Diagramme und die Auswertung des Zeitraums verschieben sich gemeinsam. Die separate Wochenstatistik behält ihre Auswahl.
+- In der Monats- und Zweimonatsansicht markieren Linien jeden Montag. Bei „Alles“ erscheinen sie bis zu 60 Tagen. Bei längeren Zeiträumen entfallen auch die einzelnen Tagespunkte.
+- Die gestrichelte Linie zeigt den binomial gewichteten Mittelwert über 14 Kalendertage. Das Band reicht eine gewichtete Standardabweichung in beide Richtungen. An den Datenrändern genügen weniger Werte. Lücken innerhalb der Daten bleiben offen. [Details zur Berechnung](SMOOTHING.md)
 - Mittelwerte und letzter Messwert je Größe.
 - Separate Wochenmittelwerte mit Auswahl der Kalenderwoche, Anzahl erfasster Werte und Standardabweichung; diese wird ab zwei vorhandenen Werten berechnet.
 - Einblendbare Stress-Statistik unter den Diagrammen; dieselbe Zeitraumauswahl gilt für Diagramme, Stress-Statistik und Belastungsfaktoren.
@@ -120,8 +124,8 @@ Unterstützte Sicherungsgröße: bis 250 MB entpackt, 25 MB je Foto, 8 MB Manife
 
 Die OnePager-Erkennung läuft vollständig mit OpenCV auf dem Gerät:
 
-1. Gedruckte Merkmale mit ORB vergleichen und eine RANSAC-Homographie bestimmen.
-2. Alle vier L-Marken in lokalen Suchbereichen bestätigen und zur Verfeinerung benutzen.
+1. Lokale Helligkeitsunterschiede ausgleichen, gedruckte Merkmale mit ORB vergleichen und eine RANSAC-Homographie bestimmen.
+2. Alle vier L-Marken in lokalen Suchbereichen bestätigen und zur Verfeinerung benutzen. Bei gewelltem Papier lokale Verschiebungen korrigieren, wenn sich die Übereinstimmung mit der Vorlage verbessert.
 3. Orientierungspunkt oben links und Skalenlayout prüfen.
 4. Jedes Skalenfeld lokal an der gedruckten Vorlage ausrichten; Punktkomponenten erkennen und ihre horizontale Position auswerten.
 5. Zehn Faktorzeilen je Tag anhand der Kreisfüllung lesen.
@@ -190,7 +194,7 @@ Unter Linux/macOS: `bash gradlew :app:connectedDebugAndroidTest`. Berichte liege
 
 ## Erste Prüfung auf deinem Smartphone
 
-Dies ist ein kurzer Funktionstest. Für die vollständige 1.3.0-Prüfung anschließend die [Geräte-Validierungsmatrix](GERAETEVALIDIERUNG-1.3.md) verwenden.
+Dies ist ein kurzer Funktionstest. Für 1.4.0 anschließend die [Prüfschritte zum Update](UPDATE-1.4.md) durchführen.
 
 1. Menü → künstliches Testblatt öffnen; abbrechen: keine Datenänderung.
 2. Dein Foto über **+ → Vorhandenes Foto öffnen** auswählen und die Prüfansicht mit `ERKENNUNG_BEISPIEL.jpg` vergleichen.
